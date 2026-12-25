@@ -1,0 +1,303 @@
+{
+ "config": "pgvectorscale-diskann",
+ "product": "pgvectorscale",
+ "image": "timescale/timescaledb-ha:pg18.7-ts2.32.3-oss",
+ "status": "ok",
+ "env_before": {
+  "time": "2026-12-25T04:28:57+09:00",
+  "kernel": "6.12.0-264.22.1.el10_3.x86_64",
+  "cpu": "AMD Ryzen 7 9700X 8-Core Processor",
+  "boost": "0",
+  "scaling_governor": "performance",
+  "loadavg": "32.62 27.51 22.20 1/2925 3558699",
+  "other_containers": {
+   "count": 14,
+   "cpu_percent_total": 2.95
+  }
+ },
+ "image_id": "sha256:80f3f726ad315c61e484f75275de7d3338fddc28949cb077b7f11b3cbebe6296",
+ "server_version": "18.7 (Ubuntu 18.7-1.pgdg22.04+5)",
+ "load_s": 4.99384203995578,
+ "ext_version": [
+  "0.9.1"
+ ],
+ "table_bytes": 608174080,
+ "build": {
+  "ddl": "CREATE INDEX idx ON items USING diskann (embedding vector_l2_ops) WITH (num_neighbors = 64, search_list_size = 128)",
+  "create_index_s": 855.3211522160564,
+  "build_s": 855.3211536959279,
+  "peak_mem_bytes": {
+   "anon": 19290316800,
+   "anon_shmem": 20826578944,
+   "current": 25868767232,
+   "base_anon": 14000128,
+   "base_anon_shmem": 398032896,
+   "added_anon_shmem": 20428546048
+  },
+  "index_bytes_du": 585331888,
+  "avg_cpu_cores": 3.934710762685563,
+  "notices": [
+   "Starting index build with num_neighbors=64, search_list_size=128, max_alpha=1.2, storage_layout=SbqCompression.",
+   "Parallel build with 4 workers",
+   "Indexed 250208 tuples",
+   "Indexed 253590 tuples",
+   "Indexed 250208 tuples",
+   "Indexed 245994 tuples"
+  ]
+ },
+ "plan": "Limit  (cost=861.50..862.41 rows=10 width=12)\n  ->  Index Scan using idx on items  (cost=861.50..91980.70 rows=1000000 width=12)\n        Order By: (embedding <-> '[1,3,11,110,62,22,4,0,43,21,22,18,6,28,64,9,11,1,0,0,1,40,101,21,20,2,4,2,2,9,18,35,1,1,7,25,108,116,63,2,0,0,11,74,40,101,116,3,33,1,1,11,14,18,116,116,68,12,5,4,2,2,9,102,17,3,10,18,8,15,67,63,15,0,14,116,80,0,2,22,96,37,28,88,43,1,4,18,116,51,5,11,32,14,8,23,44,17,12,9,0,0,19,37,85,18,16,104,22,6,2,26,12,58,67,82,25,12,2,2,25,18,8,2,19,42,48,11]'::vector)",
+ "sweep": [
+  {
+   "width": 10,
+   "recall": 0.21319,
+   "short_results": 0,
+   "seconds": 2.6055195229128003
+  },
+  {
+   "width": 16,
+   "recall": 0.24625,
+   "short_results": 0,
+   "seconds": 3.4325077538378537
+  },
+  {
+   "width": 24,
+   "recall": 0.28089,
+   "short_results": 0,
+   "seconds": 4.3343906830996275
+  },
+  {
+   "width": 32,
+   "recall": 0.30956,
+   "short_results": 0,
+   "seconds": 5.065883815987036
+  },
+  {
+   "width": 48,
+   "recall": 0.3562,
+   "short_results": 0,
+   "seconds": 6.715676735155284
+  },
+  {
+   "width": 64,
+   "recall": 0.39265,
+   "short_results": 0,
+   "seconds": 8.340998406056315
+  },
+  {
+   "width": 96,
+   "recall": 0.45176,
+   "short_results": 0,
+   "seconds": 11.704222006024793
+  },
+  {
+   "width": 128,
+   "recall": 0.49532,
+   "short_results": 0,
+   "seconds": 14.530177438165992
+  },
+  {
+   "width": 192,
+   "recall": 0.55971,
+   "short_results": 0,
+   "seconds": 21.010983637999743
+  },
+  {
+   "width": 256,
+   "recall": 0.60816,
+   "short_results": 0,
+   "seconds": 26.383145210100338
+  },
+  {
+   "width": 384,
+   "recall": 0.67567,
+   "short_results": 0,
+   "seconds": 35.892248501069844
+  },
+  {
+   "width": 512,
+   "recall": 0.72155,
+   "short_results": 0,
+   "seconds": 43.98006373597309
+  },
+  {
+   "width": 768,
+   "recall": 0.78234,
+   "short_results": 0,
+   "seconds": 59.96896433294751
+  },
+  {
+   "width": 1000,
+   "recall": 0.81972,
+   "short_results": 0,
+   "seconds": 78.32546236296184
+  }
+ ],
+ "targets": {
+  "0.9": {
+   "status": "target_miss",
+   "best_recall": 0.81972
+  },
+  "0.95": {
+   "status": "target_miss",
+   "best_recall": 0.81972
+  },
+  "0.99": {
+   "status": "target_miss",
+   "best_recall": 0.81972
+  }
+ },
+ "curve_c32": [
+  {
+   "width": 10,
+   "recall": 0.21319,
+   "qps": 8345.4,
+   "n": 41727,
+   "client_cpu_util": 0.0887709,
+   "p50_ms": 3.541956888511777,
+   "p95_ms": 7.431188621558248,
+   "p99_ms": 8.880653316155072
+  },
+  {
+   "width": 16,
+   "recall": 0.24625,
+   "qps": 6589.0,
+   "n": 32945,
+   "client_cpu_util": 0.07926905,
+   "p50_ms": 4.410034045577049,
+   "p95_ms": 9.572480246424673,
+   "p99_ms": 10.932020535692574
+  },
+  {
+   "width": 24,
+   "recall": 0.28089,
+   "qps": 5109.0,
+   "n": 25545,
+   "client_cpu_util": 0.0660926,
+   "p50_ms": 6.207657046616077,
+   "p95_ms": 11.223658965900539,
+   "p99_ms": 12.439591996371746
+  },
+  {
+   "width": 32,
+   "recall": 0.30956,
+   "qps": 4188.8,
+   "n": 20944,
+   "client_cpu_util": 0.05771235,
+   "p50_ms": 7.769394898787141,
+   "p95_ms": 14.081844547763467,
+   "p99_ms": 17.267968864180144
+  },
+  {
+   "width": 48,
+   "recall": 0.3562,
+   "qps": 3091.0,
+   "n": 15455,
+   "client_cpu_util": 0.04506675,
+   "p50_ms": 10.507670929655433,
+   "p95_ms": 17.809537122957405,
+   "p99_ms": 20.08057228755205
+  },
+  {
+   "width": 64,
+   "recall": 0.39265,
+   "qps": 2439.0,
+   "n": 12195,
+   "client_cpu_util": 0.03714035,
+   "p50_ms": 12.569407001137733,
+   "p95_ms": 20.724022737704214,
+   "p99_ms": 22.85940679255873
+  },
+  {
+   "width": 96,
+   "recall": 0.45176,
+   "qps": 1748.6,
+   "n": 8743,
+   "client_cpu_util": 0.027951499999999997,
+   "p50_ms": 18.55340297333896,
+   "p95_ms": 28.466321015730497,
+   "p99_ms": 30.994934448972344
+  },
+  {
+   "width": 128,
+   "recall": 0.49532,
+   "qps": 1380.2,
+   "n": 6901,
+   "client_cpu_util": 0.023124399999999996,
+   "p50_ms": 22.57730416022241,
+   "p95_ms": 35.19108099862933,
+   "p99_ms": 38.49265701137483
+  },
+  {
+   "width": 192,
+   "recall": 0.55971,
+   "qps": 985.4,
+   "n": 4927,
+   "client_cpu_util": 0.01733345,
+   "p50_ms": 32.32078906148672,
+   "p95_ms": 47.588906972669065,
+   "p99_ms": 51.39060967136174
+  },
+  {
+   "width": 256,
+   "recall": 0.60816,
+   "qps": 770.4,
+   "n": 3852,
+   "client_cpu_util": 0.013911399999999999,
+   "p50_ms": 40.35111586563289,
+   "p95_ms": 65.07340496173128,
+   "p99_ms": 75.66500678658484
+  },
+  {
+   "width": 384,
+   "recall": 0.67567,
+   "qps": 562.8,
+   "n": 2814,
+   "client_cpu_util": 0.0111316,
+   "p50_ms": 57.59379453957081,
+   "p95_ms": 83.28092410229146,
+   "p99_ms": 89.16841481579466
+  },
+  {
+   "width": 512,
+   "recall": 0.72155,
+   "qps": 428.4,
+   "n": 2142,
+   "client_cpu_util": 0.008822449999999999,
+   "p50_ms": 76.78728748578578,
+   "p95_ms": 108.58768559992313,
+   "p99_ms": 116.01799868512906
+  },
+  {
+   "width": 768,
+   "recall": 0.78234,
+   "qps": 311.2,
+   "n": 1556,
+   "client_cpu_util": 0.00756385,
+   "p50_ms": 106.02464794646949,
+   "p95_ms": 147.60954142548144,
+   "p99_ms": 155.5466363904998
+  },
+  {
+   "width": 1000,
+   "recall": 0.81972,
+   "qps": 236.6,
+   "n": 1183,
+   "client_cpu_util": 0.006583549999999999,
+   "p50_ms": 139.23628395423293,
+   "p95_ms": 191.60307699348778,
+   "p99_ms": 209.7687089117244
+  }
+ ],
+ "env_after": {
+  "time": "2026-12-25T04:51:13+09:00",
+  "kernel": "6.12.0-264.22.1.el10_3.x86_64",
+  "cpu": "AMD Ryzen 7 9700X 8-Core Processor",
+  "boost": "0",
+  "scaling_governor": "performance",
+  "loadavg": "27.53 14.94 12.42 1/2912 3577968",
+  "other_containers": {
+   "count": 14,
+   "cpu_percent_total": 5.63
+  }
+ }
+}

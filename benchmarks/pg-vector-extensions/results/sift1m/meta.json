@@ -1,0 +1,55 @@
+{
+ "started": "2026-12-25T02:46:04+09:00",
+ "dataset": "sift-128-euclidean.hdf5",
+ "n": 1000000,
+ "dim": 128,
+ "queries": 10000,
+ "args": {
+  "dataset": "data/sift-128-euclidean.hdf5",
+  "n": null,
+  "nq": null,
+  "configs": "akasicdb-hnsw,akasicdb-hnsw-sq,akasicdb-hnsw-pq,akasicdb-vamana,akasicdb-vamana-sq,akasicdb-vamana-pq,pgvector-hnsw,pgvector-hnsw-halfvec,vectorchord-vchordrq,pgvectorscale-diskann,pg_vectorsearch-prism,pg_pinecone-native,pg_pinecone-native-r99",
+  "targets": [
+   0.9,
+   0.95,
+   0.99
+  ],
+  "concurrency": [
+   1,
+   8,
+   32
+  ],
+  "repeats": 3,
+  "duration": 10.0,
+  "warmup": 5.0,
+  "curve": true,
+  "curve_duration": 5.0,
+  "recall_procs": 4,
+  "server_mem": "40g",
+  "out": "results/sift1m-nvme"
+ },
+ "pg_conf": {
+  "shared_buffers": "12GB",
+  "effective_cache_size": "32GB",
+  "maintenance_work_mem": "16GB",
+  "work_mem": "64MB",
+  "max_connections": "200",
+  "max_worker_processes": "32",
+  "max_parallel_workers": "12",
+  "max_parallel_maintenance_workers": "11",
+  "max_parallel_workers_per_gather": "0",
+  "jit": "off",
+  "max_wal_size": "32GB",
+  "checkpoint_timeout": "60min",
+  "synchronous_commit": "off",
+  "random_page_cost": "1.1"
+ },
+ "server_cpus": "0-5,8-13",
+ "client_cpus": [
+  6,
+  7,
+  14,
+  15
+ ],
+ "build_threads": 12
+}
