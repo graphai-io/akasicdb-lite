@@ -152,7 +152,7 @@ The Licensee must use the Software in compliance with this Agreement and applica
 
 ## Article 17 (Governing Law and Jurisdiction)
 
-1. This Agreement is governed by and construed in accordance with the laws of the Republic of Korea, without regard to any conflict of laws principles that would result in the application of the laws of another jurisdiction. [Legal review: whether to exclude the United Nations Convention on Contracts for the International Sale of Goods]
+1. This Agreement is governed by and construed in accordance with the laws of the Republic of Korea, without regard to any conflict of laws principles that would result in the application of the laws of another jurisdiction.
 2. Any dispute between the Company and the Licensee arising out of or relating to this Agreement or the Software is subject to the exclusive jurisdiction of the Seoul Central District Court (서울중앙지방법원) as the court of first instance.
 3. Despite paragraph 2, if the Licensee is an individual who uses the Software for personal purposes and not for business purposes (a "Consumer"), the Consumer may also bring an action in a court having jurisdiction under the Civil Procedure Act of Korea.
 
