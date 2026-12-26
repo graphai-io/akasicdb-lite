@@ -1,0 +1,235 @@
+From 60430c5c03cb9ce6a13abece6345006606827990 Mon Sep 17 00:00:00 2001
+From: bench <bench@localhost>
+Date: Fri, 25 Dec 2026 22:55:58 +0900
+Subject: [PATCH 1/4] bench: add an AkasicDB (VectorOn) system kind and the
+ AkasicDB comparison configs
+
+---
+ .../akasicdb_cmp_wikidpr_1m_akasicdb.yaml     | 59 +++++++++++++++++++
+ .../configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml | 55 +++++++++++++++++
+ bench/vector/harness/runner.py                | 13 +++-
+ bench/vector/harness/systems.py               | 34 ++++++++++-
+ 4 files changed, 157 insertions(+), 4 deletions(-)
+ create mode 100644 bench/vector/configs/akasicdb_cmp_wikidpr_1m_akasicdb.yaml
+ create mode 100644 bench/vector/configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml
+
+diff --git a/bench/vector/configs/akasicdb_cmp_wikidpr_1m_akasicdb.yaml b/bench/vector/configs/akasicdb_cmp_wikidpr_1m_akasicdb.yaml
+new file mode 100644
+index 0000000..8fdd77f
+--- /dev/null
++++ b/bench/vector/configs/akasicdb_cmp_wikidpr_1m_akasicdb.yaml
+@@ -0,0 +1,59 @@
++# AkasicDB Lite comparison, AkasicDB side, on graphai/akasicdb-lite:v2026.12.0-pg18. Everything but `systems` and the
++# port equals akasicdb_cmp_wikidpr_1m_pgpc.yaml. HNSW uses the build parameters of that file's pgvector hnsw (m 16,
++# ef_construction 64); Vamana uses the AkasicDB benchmark's (r 64, l_search 128). optimizing_threads 12 matches the
++# server's 12 CPUs (pgvector builds with max_parallel_maintenance_workers 11 plus the leader).
++name: akasicdb_cmp_wikidpr_1m_akasicdb
++seed: 42
++k: 10
++warmup_queries: 10
++hardness_recall_threshold: 1.0
++min_throughput_seconds: 5.0
++
++external_pg: {host: 127.0.0.1, port: 55434, user: postgres, password: bench, admin_dbname: postgres}
++
++postgres:
++  maintenance_work_mem: 8GB
++  min_wal_size: 1GB
++  max_wal_size: 4GB
++
++dataset:
++  kind: real
++  artifact: wikidpr_768d_1m.npz
++  n: 1000000
++  dim: 768
++  n_centers: 1000
++  kmeans_sample: 100000
++  kmeans_iters: 15
++  n_queries: 500
++
++metric: l2
++
++filters:
++  run: []
++
++systems:
++  - name: akasicdb_hnsw
++    type: akasicdb
++    build_params: {algorithm: hnsw, m: 16, ef_construction: 64, optimizing_threads: 12}
++    sweep_param: hnsw_ef_search
++    sweep_values: [10, 20, 40, 80, 160, 320, 640]
++
++  - name: akasicdb_hnsw_sq
++    type: akasicdb
++    build_params: {algorithm: hnsw, m: 16, ef_construction: 64, quantization: scalar, optimizing_threads: 12}
++    sweep_param: hnsw_ef_search
++    sweep_values: [10, 20, 40, 80, 160, 320, 640]
++
++  - name: akasicdb_vamana_sq
++    type: akasicdb
++    build_params: {algorithm: vamana, r: 64, l_search: 128, quantization: projected_minmax8, optimizing_threads: 12}
++    sweep_param: vamana_l_search
++    sweep_values: [10, 20, 40, 80, 160, 320, 640]
++
++concurrency: [1, 4, 16]
++
++churn:
++  enabled: false
++
++sift1m:
++  enabled: false
+diff --git a/bench/vector/configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml b/bench/vector/configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml
+new file mode 100644
+index 0000000..382ecfc
+--- /dev/null
++++ b/bench/vector/configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml
+@@ -0,0 +1,55 @@
++# AkasicDB Lite comparison, pg_pinecone side: the unfiltered k = 10 arms of local_1m_0.10.yaml (pgvector hnsw and
++# pg_pinecone native with the same scan_fraction x rescore_multiplier grid) on the pg_pinecone 0.15.0 pg18 image.
++# ivfflat, the k = 100 arms, the 0.9.0 parameters and the exact scan are left out (ground truth is computed in numpy).
++# akasicdb_cmp_wikidpr_1m_akasicdb.yaml is the AkasicDB side: same dataset, seed, queries and concurrency.
++name: akasicdb_cmp_wikidpr_1m_pgpc
++seed: 42
++k: 10
++warmup_queries: 10
++hardness_recall_threshold: 1.0
++min_throughput_seconds: 5.0
++
++external_pg: {host: 127.0.0.1, port: 55433, user: postgres, password: bench, admin_dbname: postgres}
++
++postgres:
++  maintenance_work_mem: 8GB
++  min_wal_size: 1GB
++  max_wal_size: 4GB
++
++dataset:
++  kind: real
++  artifact: wikidpr_768d_1m.npz
++  n: 1000000
++  dim: 768
++  n_centers: 1000
++  kmeans_sample: 100000
++  kmeans_iters: 15
++  n_queries: 500
++
++metric: l2
++
++filters:
++  run: []
++
++systems:
++  - name: pgvector_hnsw
++    type: hnsw
++    build_params: {m: 16, ef_construction: 64}
++    sweep_param: ef_search
++    sweep_values: [10, 20, 40, 80, 160, 320]
++
++  - name: pg_pinecone_native
++    type: pg_pinecone_native
++    record_scan_stats: true
++    build_params: {seed: 42}
++    sweep_param: rescore_multiplier
++    sweep_values: [0, 3, 10]
++    scan_fraction_values: [0.0, 0.0076, 0.0116, 0.0156, 0.0246, 0.0366, 0.0496, 0.0746, 0.0996]
++
++concurrency: [1, 4, 16]
++
++churn:
++  enabled: false
++
++sift1m:
++  enabled: false
+diff --git a/bench/vector/harness/runner.py b/bench/vector/harness/runner.py
+index 730f84f..5615dc4 100644
+--- a/bench/vector/harness/runner.py
++++ b/bench/vector/harness/runner.py
+@@ -301,6 +301,15 @@ def _table_rows(conn, table: str) -> int | None:
+     return conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+ 
+ 
++def _ensure_vector_type(conn) -> str:
++    """pgvector's extversion, or, on AkasicDB (no `vector` extension; VectorOn provides the type), "vectoron <ver>"."""
++    if conn.execute("SELECT 1 FROM pg_available_extensions WHERE name = 'vector'").fetchone():
++        conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
++        return conn.execute("SELECT extversion FROM pg_extension WHERE extname = 'vector'").fetchone()[0]
++    conn.execute("CREATE EXTENSION IF NOT EXISTS akasicdb CASCADE")
++    return "vectoron " + conn.execute("SELECT extversion FROM pg_extension WHERE extname = 'vectoron'").fetchone()[0]
++
++
+ _ATTSTORAGE = {"p": "plain", "e": "external", "m": "main", "x": "extended"}
+ 
+ 
+@@ -593,9 +602,7 @@ def run(cfg: dict, data_dir: str | None = None, prep_only: bool = False) -> dict
+     with PgInstance(data_dir=data_dir, conf_overrides=cfg["postgres"],
+                     external=cfg.get("external_pg"), reuse=reuse) as pg:
+         with pg.connect() as conn:
+-            conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+-            pgvector_version = conn.execute(
+-                "SELECT extversion FROM pg_extension WHERE extname = 'vector'").fetchone()[0]
++            pgvector_version = _ensure_vector_type(conn)
+             # In-band production-build proof (production-build runs): the
+             # debug_assertions GUC is on iff the server was compiled with
+             # --enable-cassert -- stamping it from the live server beats
+diff --git a/bench/vector/harness/systems.py b/bench/vector/harness/systems.py
+index faea7ee..0eb9c39 100644
+--- a/bench/vector/harness/systems.py
++++ b/bench/vector/harness/systems.py
+@@ -76,7 +76,7 @@ def _norm_iscan(v):
+ @dataclass
+ class System:
+     name: str
+-    kind: str  # "hnsw" | "ivfflat" | "exact" | "pg_pinecone_native" | "pg_pinecone_remote" | "pg_pinecone_remote_topk"
++    kind: str  # "hnsw" | "ivfflat" | "exact" | "pg_pinecone_native" | "pg_pinecone_remote" | "pg_pinecone_remote_topk" | "akasicdb"
+     build_params: dict
+     sweep_param: str
+     sweep_values: list
+@@ -250,6 +250,8 @@ class System:
+                     opts.append(f"{name} = {cast(bp[name])}")
+             return (f"CREATE INDEX {idx} ON {table} USING pinecone ({key_cols}) "
+                     f"WITH ({', '.join(opts)})")
++        if self.kind == "akasicdb":
++            return _akasicdb_build_sql(self, idx, table, column, opclass)
+         raise ValueError(f"unknown system kind {self.kind!r}")
+ 
+     def query_sql(self, table: str, column: str, op: str, where_clause: str,
+@@ -311,6 +313,11 @@ class System:
+                 conn.execute(f"SET pinecone.max_scan_tuples = {int(scan_budget)}")
+         elif self.kind == "pg_pinecone_remote_topk":
+             pass
++        elif self.kind == "akasicdb":
++            algo = self.build_params.get("algorithm", "hnsw")
++            assert self.sweep_param == _AKASICDB_SEARCH_GUC[algo], (
++                f"{self.name}: sweep_param must be {_AKASICDB_SEARCH_GUC[algo]} for {algo}")
++            conn.execute(f"SET vectoron.{self.sweep_param} = {int(sweep_value)}")
+         else:
+             raise ValueError(self.kind)
+ 
+@@ -449,3 +456,28 @@ def default_systems(cfg_systems: list[dict]) -> list[System]:
+                     rerank_multiplier=s.get("rerank_multiplier"),
+                     sweep_values_by_k={int(k): v for k, v in (s.get("sweep_values_by_k") or {}).items()} or None)
+             for s in cfg_systems]
++
++
++# AkasicDB (VectorOn access method). The index options are a TOML document; the build is asynchronous until
++# fence_vector_index() returns, so the build statement ends with it and the timed build includes it.
++_AKASICDB_SEARCH_GUC = {"hnsw": "hnsw_ef_search", "vamana": "vamana_l_search"}
++
++
++def _akasicdb_build_sql(system: "System", idx: str, table: str, column: str, opclass: str) -> str:
++    bp = system.build_params
++    algo = bp.get("algorithm", "hnsw")
++    if algo == "hnsw":
++        body = f"[indexing.hnsw]\nm = {int(bp.get('m', 16))}\nef_construction = {int(bp.get('ef_construction', 64))}"
++    elif algo == "vamana":
++        body = f"[indexing.vamana]\nr = {int(bp.get('r', 64))}\nl_search = {int(bp.get('l_search', 128))}"
++    else:
++        raise ValueError(f"{system.name}: unknown akasicdb algorithm {algo!r}")
++    quant = bp.get("quantization")  # scalar | product | projected_minmax8 (Vamana SQ for 161+ dimensions)
++    if quant is not None:
++        if quant not in ("scalar", "product", "projected_minmax8"):
++            raise ValueError(f"{system.name}: unknown quantization {quant!r}")
++        body += f"\n[indexing.{algo}.quantization.{quant}]"
++    if bp.get("optimizing_threads") is not None:
++        body += f"\n[optimizing]\noptimizing_threads = {int(bp['optimizing_threads'])}"
++    return (f"CREATE INDEX {idx} ON {table} USING vectoron ({column} {opclass}) WITH (options = $$\n{body}\n$$); "
++            f"SELECT fence_vector_index('{idx}'::regclass)")

@@ -123,6 +123,10 @@ The memory gained during the build is in the raw JSON (`build.peak_mem_bytes`) a
 5. **One host, one node.** Clients and server ran on the same host with separate CPUs. No network round trip is included.
 6. **QPS ratios compare throughput.** They are not to be restated as latency or cost reductions. For latency, use the measured values above.
 
+## Cross-check with pg_pinecone's harness
+
+AkasicDB Lite, pg_pinecone and pgvector were also measured with the benchmark harness in the pg_pinecone repository, on its wiki_dpr 1M dataset (768 dimensions) and with its settings for pg_pinecone and pgvector. The AkasicDB Lite Vamana SQ configuration again had the highest QPS at every Recall target and connection count: at Recall 0.95, 2.5 to 2.8 times pg_pinecone and 6.6 to 7.5 times pgvector. The method and results are in [../pg-pinecone-harness/](../pg-pinecone-harness/REPORT.md).
+
 ## Earlier measurement
 
 A SIFT1M pilot run was made first on the same host with PGDATA on a spinning disk (HDD). After moving to NVMe and measuring again, search QPS was the same within 1%, and only the build times changed a lot (AkasicDB Lite HNSW from 91.1 seconds to 8.6 seconds). The pilot results are not part of this report.

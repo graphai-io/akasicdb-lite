@@ -1,0 +1,102 @@
+#!/bin/bash
+# Usage: run.sh <pg_pinecone checkout with patches/ applied>
+#
+# Runs pg_pinecone's bench/vector harness against the pg_pinecone image and the
+# AkasicDB Lite image, one server container at a time, under the conditions of
+# the pg-vector-extensions benchmark in this repository.
+#
+# Environment:
+#   PGDATA_PARENT    Required. A directory on the storage under test (NVMe in the
+#                    report). The script creates pgpc-harness-server/ in it for
+#                    the server's PGDATA and removes it after each run.
+#   SERVER_CPUS      CPUs of the server container (default 0-5,8-13).
+#   CLIENT_CPUS      CPUs of the harness (default 6,7,14,15).
+#   SERVER_MEM       Memory limit of the server container (default 40g).
+#   DATA_DIR         Dataset cache (default ./data, about 9 GB for wiki_dpr 1M).
+#   RESULTS_DIR      Where the harness writes results (default ./results-new).
+#   STOP_CONTAINERS  Running containers to stop for the run (space-separated).
+#
+# CPU boost is turned off for the measured runs. Boost and STOP_CONTAINERS are
+# restored when the script ends, fails or is interrupted.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+harness=$(cd "$1/bench/vector" && pwd)
+: "${PGDATA_PARENT:?set PGDATA_PARENT to a directory on the storage under test}"
+server_cpus=${SERVER_CPUS:-0-5,8-13}
+client_cpus=${CLIENT_CPUS:-6,7,14,15}
+server_mem=${SERVER_MEM:-40g}
+export PG_PINECONE_BENCH_DATA=${DATA_DIR:-$here/data}
+export BENCH_RESULTS_DIR=${RESULTS_DIR:-$here/results-new}
+pgdata=$PGDATA_PARENT/pgpc-harness-server
+name=pgpc-harness-server
+python=$harness/.venv/bin/python
+boost_file=/sys/devices/system/cpu/cpufreq/boost
+
+# The server settings of the pg-vector-extensions benchmark (bench.py PG_CONF).
+conf=(-c shared_buffers=12GB -c effective_cache_size=32GB -c maintenance_work_mem=16GB -c work_mem=64MB
+      -c max_connections=200 -c max_worker_processes=32 -c max_parallel_workers=12
+      -c max_parallel_maintenance_workers=11 -c max_parallel_workers_per_gather=0 -c jit=off
+      -c max_wal_size=32GB -c checkpoint_timeout=60min -c synchronous_commit=off -c random_page_cost=1.1)
+
+# sudo: the parent may not be readable by this user (for example a data disk owned by postgres).
+if sudo test -e "$pgdata"; then
+  echo "$pgdata already exists; remove it or choose another PGDATA_PARENT" >&2
+  exit 1
+fi
+mkdir -p "$PG_PINECONE_BENCH_DATA" "$BENCH_RESULTS_DIR"
+
+orig_boost=""
+[ -e "$boost_file" ] && orig_boost=$(cat "$boost_file")
+stopped=""
+cleanup_server() {
+  docker rm -f "$name" >/dev/null 2>&1 || true
+  sudo rm -rf "$pgdata"
+}
+restore() {
+  cleanup_server
+  if [ -n "$orig_boost" ]; then echo "$orig_boost" | sudo tee "$boost_file" >/dev/null; fi
+  for c in $stopped; do docker start "$c" >/dev/null; done
+  echo "[restore] boost=${orig_boost:-n/a} restarted=[${stopped}]"
+}
+trap restore EXIT
+trap 'exit 130' INT TERM
+
+cd "$harness"
+# Download wiki_dpr, build the 1M base set and compute the ground truth once.
+# Both configs share the same dataset key, so the second run reuses the cache.
+echo "[prep] $(date -Is)"
+"$python" run.py --config configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml --prep-only -v
+
+for c in ${STOP_CONTAINERS:-}; do
+  if [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = "true" ]; then
+    docker stop -t 120 "$c" >/dev/null && stopped="$stopped $c"
+  fi
+done
+if [ -n "$orig_boost" ]; then
+  echo 0 | sudo tee "$boost_file" >/dev/null
+  echo "[setup] boost=$(cat "$boost_file") (was $orig_boost) stopped=[${stopped}]"
+else
+  echo "[setup] $boost_file not found: CPU boost left as is. stopped=[${stopped}]"
+fi
+
+run_one() {
+  local image=$1 config=$2 ip
+  cleanup_server
+  sudo mkdir -p "$pgdata"
+  docker run -d --name "$name" --cpuset-cpus "$server_cpus" --memory "$server_mem" --shm-size 24g \
+    --stop-timeout 120 -e POSTGRES_PASSWORD=bench -v "$pgdata:/var/lib/postgresql" \
+    "$image" postgres "${conf[@]}" >/dev/null
+  until docker logs "$name" 2>&1 | grep -q "PostgreSQL init process complete"; do sleep 2; done
+  until docker exec "$name" pg_isready -q -h 127.0.0.1; do sleep 1; done
+  # Connect to the container's bridge address, so no port is published on the host.
+  ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$name")
+  echo "[run] $(date -Is) $image $config ($(docker inspect -f '{{.Image}}' "$name"))"
+  taskset -c "$client_cpus" "$python" run.py --config "configs/$config" \
+    --data-dir "$PG_PINECONE_BENCH_DATA/pgdata-unused" \
+    --set "external_pg/host=$ip" --set external_pg/port=5432 -v
+  cleanup_server
+}
+
+run_one pineconeteam/pg_pinecone:0.15.0-pg18 akasicdb_cmp_wikidpr_1m_pgpc.yaml
+run_one graphai/akasicdb-lite:v2026.12.0-pg18 akasicdb_cmp_wikidpr_1m_akasicdb.yaml
+echo "[done] $(date -Is)"

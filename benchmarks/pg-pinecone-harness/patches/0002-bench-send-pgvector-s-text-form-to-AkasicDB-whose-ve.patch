@@ -1,0 +1,130 @@
+From 062715e2ec439e8a82ee5a259a30cf58f0161ea6 Mon Sep 17 00:00:00 2001
+From: bench <bench@localhost>
+Date: Fri, 25 Dec 2026 23:03:06 +0900
+Subject: [PATCH 2/4] bench: send pgvector's text form to AkasicDB, whose
+ vector type does not read pgvector's binary form
+
+---
+ bench/vector/harness/loader.py    | 10 ++++++----
+ bench/vector/harness/util.py      | 19 +++++++++++++++++++
+ bench/vector/harness/workloads.py |  9 ++++-----
+ 3 files changed, 29 insertions(+), 9 deletions(-)
+
+diff --git a/bench/vector/harness/loader.py b/bench/vector/harness/loader.py
+index baaf5f8..c7404b8 100644
+--- a/bench/vector/harness/loader.py
++++ b/bench/vector/harness/loader.py
+@@ -4,9 +4,9 @@ from __future__ import annotations
+ import numpy as np
+ import psycopg
+ from pgvector import HalfVector
+-from pgvector.psycopg import register_vector
+ 
+ from . import datasets
++from .util import register_vector_compat
+ 
+ 
+ def filter_column_name(selectivity: float, mode: str) -> str:
+@@ -68,7 +68,7 @@ def create_and_load(conn: psycopg.Connection, table: str, vectors: np.ndarray,
+     `column_storage` (e.g. "plain") is set on `embedding` before the COPY; None keeps the type's default.
+     Returns {bool_column_name: realized_selectivity}.
+     """
+-    register_vector(conn)
++    binary_ok = register_vector_compat(conn)
+     if storage_type not in ("vector", "halfvec"):
+         raise ValueError(f"unknown storage_type {storage_type!r}")
+     dim = vectors.shape[1]
+@@ -88,7 +88,8 @@ def create_and_load(conn: psycopg.Connection, table: str, vectors: np.ndarray,
+         col_names.append("tenant_id")
+         col_defs += (", " if col_defs else "") + "tenant_id int NOT NULL"
+     n = vectors.shape[0]
+-    copy_sql = f"COPY {table} ({', '.join(col_names)}) FROM STDIN WITH (FORMAT BINARY)"
++    copy_format = "BINARY" if binary_ok else "TEXT"  # see util.register_vector_compat
++    copy_sql = f"COPY {table} ({', '.join(col_names)}) FROM STDIN WITH (FORMAT {copy_format})"
+     # CREATE TABLE + COPY share one explicit transaction (disk-safety fix: under
+     # wal_level=minimal, Postgres skips WAL for a bulk load into a relation
+     # created earlier in the SAME transaction -- with conn in autocommit mode,
+@@ -111,7 +112,8 @@ def create_and_load(conn: psycopg.Connection, table: str, vectors: np.ndarray,
+                 types += ["bool", "int2"]
+             if tenant_ids is not None:
+                 types.append("int4")
+-            copy.set_types(types)
++            if binary_ok:
++                copy.set_types(types)
+             for i in range(n):
+                 vector = HalfVector(vectors[i]) if storage_type == "halfvec" else vectors[i]
+                 row = [i, vector, int(cluster_ids[i])]
+diff --git a/bench/vector/harness/util.py b/bench/vector/harness/util.py
+index a2f4005..18417c8 100644
+--- a/bench/vector/harness/util.py
++++ b/bench/vector/harness/util.py
+@@ -203,3 +203,22 @@ def percentile(sorted_values, p: float) -> float:
+     n = len(sorted_values)
+     idx = min(n - 1, max(0, int(round(p / 100.0 * (n - 1)))))
+     return sorted_values[idx]
++
++
++def register_vector_compat(conn) -> bool:
++    """`pgvector.psycopg.register_vector`, plus a fallback for AkasicDB: its VectorOn `vector` type (no `vector`
++    extension) reads pgvector's text form but not pgvector's binary form, so there the text dumper is registered
++    last and becomes the one `%s` uses. Returns True when the binary form can be used (pgvector)."""
++    from pgvector import Vector
++    from pgvector.psycopg import register_vector
++    from pgvector.psycopg.vector import VectorDumper
++    from psycopg.types import TypeInfo
++
++    register_vector(conn)
++    if conn.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'").fetchone() is not None:
++        return True
++    info = TypeInfo.fetch(conn, "vector")
++    text_dumper = type("", (VectorDumper,), {"oid": info.oid})
++    conn.adapters.register_dumper(Vector, text_dumper)
++    conn.adapters.register_dumper("numpy.ndarray", text_dumper)
++    return False
+diff --git a/bench/vector/harness/workloads.py b/bench/vector/harness/workloads.py
+index e42a42e..d77887d 100644
+--- a/bench/vector/harness/workloads.py
++++ b/bench/vector/harness/workloads.py
+@@ -20,14 +20,13 @@ import time
+ 
+ import numpy as np
+ import psycopg
+-from pgvector.psycopg import register_vector
+ 
+ from . import load as load_mod
+ from . import metrics as metrics_mod
+ from . import remote as remote_mod
+ from .groundtruth import recall_at_k
+ from .systems import System, distance_operator
+-from .util import RssSampler, local_backend_pid, timed
++from .util import RssSampler, local_backend_pid, register_vector_compat, timed
+ 
+ BACKGROUND_LOAD: dict | None = None
+ 
+@@ -253,7 +252,7 @@ def capture_plan(dsn: str, table: str, column: str, op: str, system: System, swe
+     this exact session setup, not just what the harness thinks it set.
+     """
+     conn = psycopg.connect(dsn, autocommit=True, prepare_threshold=None)
+-    register_vector(conn)
++    register_vector_compat(conn)
+     try:
+         # pgvector's GUCs (hnsw.*, ivfflat.*) are only registered once its
+         # shared library is loaded into THIS backend -- which normally
+@@ -310,7 +309,7 @@ def explain_cost_probe(dsn: str, table: str, column: str, op: str, system: Syste
+     query (index pages, heap pages, pg_pinecone's own rescore fetches). Never raises."""
+     conn = psycopg.connect(dsn, autocommit=True, prepare_threshold=None)
+     try:
+-        register_vector(conn)
++        register_vector_compat(conn)
+         conn.execute("LOAD 'vector'")
+         if system.kind == "pg_pinecone_native":
+             conn.execute("LOAD 'pg_pinecone'")
+@@ -373,7 +372,7 @@ def _scan_stats_sql(conn) -> str:
+ def _pool_worker_init(dsn: str):
+     global _worker_conn
+     _worker_conn = psycopg.connect(dsn, autocommit=True, prepare_threshold=None)
+-    register_vector(_worker_conn)
++    register_vector_compat(_worker_conn)
+ 
+ 
+ def _pool_worker_run(table, column, op, system: System, sweep_value, iterative_scan, scan_budget,
