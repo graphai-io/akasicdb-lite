@@ -30,6 +30,7 @@ import sys
 import threading
 import time
 import traceback
+import uuid
 
 import h5py
 import numpy as np
@@ -61,11 +62,14 @@ PG_CONF = {
 # Defaults are the values of the published runs; main() overrides them from
 # the command line.
 BUILD_THREADS = 12
-# Host directory under which each product's PGDATA is created (lb-<config>).
+# Host directory under which each run creates its own PGDATA directory
+# (lb-<config>-<run id>).
 # Put it on an SSD: the build time includes writing the index to disk.
 DATA_BASE = os.environ.get("LB_DATA_DIR", "/data/akasicdb/lite-bench")
 SERVER_CPUS = "0-5,8-13"
 CLIENT_CPUS = {6, 7, 14, 15}
+# Suffix of this invocation's container and directory names
+RUN_ID = f"{time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}"
 
 PRODUCTS = {
     "akasicdb": {
@@ -256,11 +260,13 @@ class Server:
     def __init__(self, product, name, cpus, mem):
         self.product = product
         self.p = PRODUCTS[product]
-        self.name = name
+        # a name of its own per run, so a second run never touches the first
+        self.name = f"{name}-{RUN_ID}"
         self.cpus = cpus
         self.mem = mem
         self.port = free_port()
-        self.cid = None
+        self.cid = None          # set only once this run has created the container
+        self.made_dir = False    # set only once this run has created host_dir
 
     @property
     def dsn(self):
@@ -268,16 +274,16 @@ class Server:
 
     @property
     def host_dir(self):
-        d = f"{DATA_BASE}/{self.name}"
-        assert d.startswith(DATA_BASE + "/lb-") and "/." not in d and " " not in d
-        return d
+        return os.path.join(DATA_BASE, self.name)
 
     def start(self):
-        sh(f"docker rm -f {self.name}", check=False)
-        sh(f"sudo rm -rf {self.host_dir}", check=False)
-        sh(f"sudo mkdir -p {self.host_dir}")
+        # Paths and names go to commands as argument lists, never through a shell.
+        # mkdir without -p fails if the directory exists, so this run owns
+        # exactly the directory it creates and removes only that one.
+        sh(["sudo", "mkdir", "--", self.host_dir])
+        self.made_dir = True
         if self.p["data_owner"]:
-            sh(f"sudo chown {self.p['data_owner']} {self.host_dir}")
+            sh(["sudo", "chown", self.p["data_owner"], "--", self.host_dir])
         conf = []
         for k, v in PG_CONF.items():
             conf += ["-c", f"{k}={v}"]
@@ -288,6 +294,7 @@ class Server:
                "-p", f"127.0.0.1:{self.port}:5432",
                "-v", f"{self.host_dir}:{self.p['data_mount']}",
                self.p["image"]] + self.p["cmd_prefix"] + conf
+        # docker run fails if a container of this name exists; then cid stays None
         self.cid = sh(cmd)
         # initdb fsyncs can stall behind writeback right after large file writes
         deadline = time.time() + 600
@@ -302,11 +309,16 @@ class Server:
                 return
             except Exception:
                 time.sleep(1)
-        raise RuntimeError(f"{self.name} did not start:\n" + sh(f"docker logs --tail 50 {self.name}", check=False))
+        raise RuntimeError(f"{self.name} did not start:\n" + sh(["docker", "logs", "--tail", "50", self.cid], check=False))
 
     def stop(self):
-        sh(f"docker rm -f -v {self.name}", check=False)
-        sh(f"sudo rm -rf {self.host_dir}", check=False)
+        # only what this run created: the container by its ID, the directory it made
+        if self.cid:
+            sh(["docker", "rm", "-f", "-v", self.cid], check=False)
+            self.cid = None
+        if self.made_dir:
+            sh(["sudo", "rm", "-rf", "--", self.host_dir], check=False)
+            self.made_dir = False
 
     def cgroup_dir(self):
         return f"/sys/fs/cgroup/system.slice/docker-{self.cid}.scope"
@@ -332,9 +344,8 @@ class Server:
 
     def data_bytes(self, datadir):
         # everything under the data directory except WAL
-        out = sh(["docker", "exec", self.name, "sh", "-c",
-                  f"du -sb --exclude=pg_wal {datadir} | cut -f1"])
-        return int(out)
+        out = sh(["docker", "exec", self.cid, "du", "-sb", "--exclude=pg_wal", datadir])
+        return int(out.split()[0])
 
 
 class MemSampler(threading.Thread):
@@ -393,8 +404,7 @@ class Dataset:
         if gt is None:
             gt, gtd = exact_knn(self.train, self.test, 100)
         self.gt = gt[:, :10]
-        # ann-benchmarks stores L2 (not squared) distances
-        self.kth = gtd[:, 9].astype(np.float64)
+        self.kth2 = kth_sq_dist(self.train, self.test, self.gt)
         self.qtext = [vec_text(q) for q in self.test]
         self.path = path
 
@@ -429,16 +439,33 @@ def exact_knn(base, queries, k):
     return ids, dists
 
 
+def sq_dists(base, ids, q):
+    """Squared L2 distances in float64, from the vectors loaded into the table."""
+    v = base[np.asarray(ids, dtype=np.int64)].astype(np.float64)
+    return ((v - q.astype(np.float64)) ** 2).sum(1)
+
+
+def kth_sq_dist(base, queries, gt10):
+    """Squared distance of the 10th exact neighbor of each query, recomputed in
+    float64 from the vectors (not taken from the float32 distances of the file)."""
+    return np.array([sq_dists(base, gt10[i], queries[i]).max() for i in range(len(queries))])
+
+
+# Relative slack for float64 rounding only. Two different squared distances of
+# integer data (SIFT) differ by at least 1, far above this at any distance;
+# for float data it treats as tied only what float64 cannot tell apart.
+TIE_RTOL = 1e-12
+
+
 def recall_of(ds, results):
-    """Tie-aware recall@10: a returned id counts if its true distance is
-    within the 10th exact distance (plus a small tolerance)."""
+    """Tie-aware recall@10: a returned id counts if its squared distance is
+    not larger than that of the 10th exact neighbor (a true tie)."""
     hits = 0
     for qi, ids in enumerate(results):
         if not ids:
             continue
-        ids = np.asarray(ids[:10], dtype=np.int64)
-        d = np.sqrt(((ds.train[ids] - ds.test[qi]) ** 2).sum(1))
-        hits += int((d <= ds.kth[qi] * (1 + 1e-5) + 1e-4).sum())
+        d2 = sq_dists(ds.train, ids[:10], ds.test[qi])
+        hits += int((d2 <= ds.kth2[qi] * (1 + TIE_RTOL)).sum())
     return hits / (10 * len(results))
 
 
@@ -467,7 +494,7 @@ def query_sql(cfg, dim):
 
 
 def _worker(args):
-    (dsn, stmts, sql, qtexts, qidx, mode, duration, warmup, cpus, out_q) = args
+    (dsn, stmts, sql, qtexts, qidx, mode, duration, warmup, cpus, out_q, barrier, start) = args
     try:
         if cpus:
             os.sched_setaffinity(0, cpus)
@@ -490,27 +517,44 @@ def _worker(args):
                 cur.execute(sql, (qtexts[qidx[j % n]],))
                 cur.fetchall()
                 j += 1
+            # Every worker starts measuring at the same moment, after all have
+            # connected and warmed up, and stops at the same deadline. Only
+            # queries that complete inside the shared window are counted.
+            # time.monotonic() is one system-wide clock on Linux.
+            barrier.wait(timeout=warmup + 300)
+            t_start = start.value
+            t_end = t_start + duration
             lat = []
             ru0 = resource.getrusage(resource.RUSAGE_SELF)
-            t_end = time.perf_counter() + duration
             while True:
-                t0 = time.perf_counter()
+                t0 = time.monotonic()
                 if t0 >= t_end:
                     break
                 cur.execute(sql, (qtexts[qidx[j % n]],))
                 cur.fetchall()
-                lat.append(time.perf_counter() - t0)
+                t1 = time.monotonic()
+                if t1 > t_end:
+                    break
+                lat.append(t1 - t0)
                 j += 1
             ru1 = resource.getrusage(resource.RUSAGE_SELF)
             cpu = (ru1.ru_utime - ru0.ru_utime) + (ru1.ru_stime - ru0.ru_stime)
             out_q.put(("ok", (np.asarray(lat, dtype=np.float64), cpu)))
     except Exception as e:  # report, do not hide
+        if barrier is not None:
+            barrier.abort()  # release the other workers instead of leaving them waiting
         out_q.put(("err", f"{type(e).__name__}: {e}"))
 
 
-def run_parallel(dsn, stmts, sql, qtexts, nproc, mode, duration=0, warmup=0, cpus=None, start_barrier=True):
+def run_parallel(dsn, stmts, sql, qtexts, nproc, mode, duration=0, warmup=0, cpus=None):
     ctx = mp.get_context("fork")
     q = ctx.Queue()
+    start = ctx.Value("d", 0.0)
+
+    def set_start():
+        start.value = time.monotonic()
+
+    barrier = ctx.Barrier(nproc, action=set_start) if mode != "recall" else None
     nq = len(qtexts)
     if mode == "recall":
         parts = [list(range(i, nq, nproc)) for i in range(nproc)]
@@ -518,7 +562,8 @@ def run_parallel(dsn, stmts, sql, qtexts, nproc, mode, duration=0, warmup=0, cpu
         rng = np.random.default_rng(12345)
         perm = rng.permutation(nq).tolist()
         parts = [perm[i::nproc] for i in range(nproc)]
-    procs = [ctx.Process(target=_worker, args=((dsn, stmts, sql, qtexts, parts[i], mode, duration, warmup, cpus, q),))
+    procs = [ctx.Process(target=_worker, args=((dsn, stmts, sql, qtexts, parts[i], mode, duration, warmup, cpus, q,
+                                                 barrier, start),))
              for i in range(nproc)]
     t0 = time.perf_counter()
     for p in procs:
@@ -698,7 +743,7 @@ def run_config(name, ds, args):
     try:
         log(f"== {name}: start {PRODUCTS[prod]['image']}")
         server.start()
-        out["image_id"] = sh(f"docker inspect -f '{{{{.Image}}}}' {server.name}")
+        out["image_id"] = sh(["docker", "inspect", "-f", "{{.Image}}", server.cid])
         with psycopg.connect(server.dsn, autocommit=True) as c:
             out["server_version"] = c.execute("SHOW server_version").fetchone()[0]
             datadir = c.execute("SHOW data_directory").fetchone()[0]
@@ -756,7 +801,8 @@ def run_config(name, ds, args):
         out["traceback"] = traceback.format_exc()
         log(f"   FAILED: {out['error']}")
         try:
-            out["server_log_tail"] = sh(f"docker logs --tail 80 {server.name}", check=False)
+            if server.cid:
+                out["server_log_tail"] = sh(["docker", "logs", "--tail", "80", server.cid], check=False)
         except Exception:
             pass
     finally:

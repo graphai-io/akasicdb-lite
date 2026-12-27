@@ -4,6 +4,8 @@
 - **Method and how to reproduce:** [README.md](README.md)
 - **Raw results:** `results/sift1m/`, `results/cohere1m/` (full tables in `summary.md`, per-product comparison in `compare.md` of each directory)
 
+> **Pending re-measurement.** A review found two issues in the script that produced these results: the recall tolerance also accepted some neighbors that are not tied (up to recall 0.0051 on Cohere 1M and 0.0001 on SIFT1M), and the client processes did not share one measurement window. Both are fixed in `bench.py`, but the numbers below were measured before the fixes. See "Changes after the published runs" in [README.md](README.md).
+
 ## Summary
 
 - **Search throughput:** On both datasets, at all three Recall targets and all three concurrency levels, the fastest AkasicDB Lite configuration had the highest QPS.
@@ -21,11 +23,11 @@
 | Memory | 60 GiB (server container limit 40 GiB) |
 | Storage | NVMe SSD for PGDATA; Docker images and data files on a separate HDD |
 | OS | AlmaLinux 10, kernel 6.12, Docker 29.10.1 (cgroup v2) |
-| PostgreSQL | 18.7 (the official image of each product) |
+| PostgreSQL | 18.7 in the official image of each product, except 18.3 in the VectorChord image (`server_version` in the raw JSON) |
 | CPU placement | Server on 12 logical CPUs (0-5, 8-13), clients on 4 (6, 7, 14, 15) |
-| Build threads | 12 (for the products that build in parallel) |
+| Build threads | A budget of 12 (`max_parallel_workers = 12`, `max_parallel_maintenance_workers = 11`). Each product decides how many it uses: pgvectorscale started 4 parallel workers on SIFT1M and 6 on Cohere 1M (its build notices in the raw JSON) |
 
-Other containers ran on the same host at a low load: 14 containers using 3% to 15% of one CPU in total (median 4.6%) when sampled before and after each run. The host state before and after each run is in `env_before` and `env_after` of the raw JSON files. Client CPU use stayed at or below 37% in every measurement, so the clients were not the bottleneck. The QPS spread of the 3 measurements (maximum / minimum - 1) was at most 2.6% at every point.
+Other containers ran on the same host at a low load: 14 containers using 3% to 15% of one CPU in total (median 4.6%) when sampled before and after each run. The host state before and after each run is in `env_before` and `env_after` of the raw JSON files. Client CPU use stayed at or below 37% in every measurement at a Recall target, so the clients were not the bottleneck there. The single-run curve points reached at most 46.8% (pg_vectorsearch at width 1 on SIFT1M). The QPS spread of the 3 measurements (maximum / minimum - 1) was at most 2.6% at every point.
 
 ## Search throughput
 

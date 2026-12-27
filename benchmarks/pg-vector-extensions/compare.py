@@ -2,6 +2,11 @@
 many times faster the fastest AkasicDB configuration is.
 
     python compare.py results/sift1m [concurrency]
+
+A product is reported as a target miss only when a run of it completed and
+measured a highest recall below the target, and as failed when no run of it
+completed. A ratio is printed only when both AkasicDB and the other product
+reached the target.
 """
 import glob
 import json
@@ -14,27 +19,33 @@ LABEL = {"akasicdb": "AkasicDB Lite", "pgvector": "pgvector", "vectorchord": "Ve
          "pgvectorscale": "pgvectorscale", "pg_vectorsearch": "pg_vectorsearch", "pg_pinecone": "pg_pinecone"}
 rows = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(d, "*.json"))) if not f.endswith("meta.json")]
 meta = json.load(open(os.path.join(d, "meta.json")))
+products = sorted({r["product"] for r in rows})
+
 for t in [str(x) for x in meta["args"]["targets"]]:
-    best = {}
+    best = {}   # product -> (config, qps, p99, recall) of its fastest run that reached t
+    miss = {}   # product -> highest recall of its completed runs that missed t
     for r in rows:
-        e = r.get("targets", {}).get(t)
-        if not e or e["status"] != "ok":
-            best.setdefault(r["product"], None)
+        p = r["product"]
+        e = r.get("targets", {}).get(t) if r.get("status") == "ok" else None
+        if e is None:
+            continue  # failed run: neither a result nor a miss
+        if e["status"] == "target_miss":
+            miss[p] = max(miss.get(p, 0.0), e["best_recall"])
             continue
         q = e["runs"][conc]["qps_median"]
-        cur = best.get(r["product"])
-        if cur is None or q > cur[1]:
-            best[r["product"]] = (r["config"], q, e["runs"][conc]["p99_ms_median"], e["recall"])
-    ak = best["akasicdb"][1]
+        if p not in best or q > best[p][1]:
+            best[p] = (r["config"], q, e["runs"][conc]["p99_ms_median"], e["recall"])
+    ak = best.get("akasicdb")
     print(f"\n### Recall@10 >= {t}, c={conc}")
     print("| product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |")
     print("|---|---|---:|---:|---:|---:|")
-    order = sorted(best, key=lambda p: -(best[p][1] if best[p] else 0))
-    for p in order:
-        b = best[p]
-        if b is None:
-            miss = max((r.get("targets", {}).get(t, {}).get("best_recall", 0) for r in rows if r["product"] == p), default=0)
-            print(f"| {LABEL[p]} | target miss (best {miss:.4f}) | | | | |")
-            continue
-        ratio = "" if p == "akasicdb" else f"{ak / b[1]:.1f}x"
-        print(f"| {LABEL[p]} | {b[0]} | {b[3]:.4f} | {b[1]:,.0f} | {b[2]:.2f} | {ratio} |")
+    for p in sorted(products, key=lambda p: -(best[p][1] if p in best else 0)):
+        label = LABEL.get(p, p)
+        if p in best:
+            b = best[p]
+            ratio = f"{ak[1] / b[1]:.1f}x" if ak and p != "akasicdb" else ""
+            print(f"| {label} | {b[0]} | {b[3]:.4f} | {b[1]:,.0f} | {b[2]:.2f} | {ratio} |")
+        elif p in miss:
+            print(f"| {label} | target miss (best {miss[p]:.4f}) | | | | |")
+        else:
+            print(f"| {label} | failed (see the raw JSON) | | | | |")

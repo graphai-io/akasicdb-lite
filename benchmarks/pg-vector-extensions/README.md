@@ -37,13 +37,13 @@ Every AkasicDB Lite configuration builds with `optimizing_threads = 12`. Its bui
 
 ## Method
 
-- **Distance and ground truth:** L2 distance, top 10. The ground truth is the exact nearest neighbors. Recall@10 counts a returned row as correct when its distance is not greater than the 10th exact distance, so ties count.
-- **Server:** One product container at a time. Its data directory is deleted when its run ends. All products use the same PostgreSQL settings (`PG_CONF` in `bench.py`: `shared_buffers = 12GB`, `maintenance_work_mem = 16GB`, `jit = off` and others).
+- **Distance and ground truth:** L2 distance, top 10. The ground truth is the exact nearest neighbors. Recall@10 counts a returned row as correct when its distance is not greater than the 10th exact distance, so ties count. Both distances are squared L2 distances recomputed in float64 from the vectors loaded into the table, and only float64 rounding is tolerated (relative 1e-12). `test_recall.py` checks that a true tie counts and a near miss does not.
+- **Server:** One product container at a time. Each run creates its own container and data directory (`lb-<config>-<run id>`) and, when it ends, removes only those. All products use the same PostgreSQL settings (`PG_CONF` in `bench.py`: `shared_buffers = 12GB`, `maintenance_work_mem = 16GB`, `jit = off` and others).
 - **CPU split:** The server container runs on `--cpuset-cpus 0-5,8-13` (12 logical CPUs), and the query clients are pinned to CPUs 6, 7, 14 and 15. CPU boost is off during the run.
 - **Load:** The table is loaded with `COPY`, followed by `VACUUM (ANALYZE)` and `CHECKPOINT`, before the index is built.
 - **Build:** Recorded values are the build time in seconds, the index size (growth of the data directory, WAL excluded), the memory the container gains during the build (the peak of cgroup anon + shmem minus its value before the build), and the average number of CPU cores used.
 - **Search width:** Recall is measured over a grid of widths. For each Recall target (0.90, 0.95, 0.99), a binary search finds the smallest width that reaches it (in steps of 1 for integer widths, 0.001 for fractional widths).
-- **Throughput:** At that width, QPS is measured at concurrency 1, 8 and 32. Each measurement warms up for 5 seconds and then repeats queries for a fixed time (10 seconds for SIFT1M, 20 seconds for Cohere 1M). The median and the range (minimum to maximum) of 3 measurements are recorded, with P50, P95 and P99 latency.
+- **Throughput:** At that width, QPS is measured at concurrency 1, 8 and 32. Each measurement warms up for 5 seconds and then repeats queries for a fixed time (10 seconds for SIFT1M, 20 seconds for Cohere 1M). All client processes start and stop measuring at the same moments, after every one of them has connected and warmed up, and only queries that complete inside that shared window count. The median and the range (minimum to maximum) of 3 measurements are recorded, with P50, P95 and P99 latency.
 - **Curve:** Every measured width is also run once at concurrency 32 for a Recall-QPS curve. The highest recall among settings above 4,500 QPS is recorded.
 - **Failures:** A target that no width reaches is recorded as `target_miss`, and an error as `failed`. A query plan that does not use the index is a `failed`.
 
@@ -61,7 +61,7 @@ Every AkasicDB Lite configuration builds with `optimizing_threads = 12`. Its bui
 - Linux with cgroup v2 and Docker using the systemd cgroup driver. Memory is read from `/sys/fs/cgroup/system.slice/docker-<id>.scope`.
 - At least 16 logical CPUs and 60 GiB of memory. The server container runs with `--memory 40g --shm-size 24g`. With a different CPU count, change `--server-cpus`, `--client-cpus` and `--build-threads`.
 - A data directory on an SSD (`--data-dir` or the environment variable `LB_DATA_DIR`). On a spinning disk, initdb and checkpoint fsyncs stall and the build times grow a lot.
-- Passwordless `sudo`, used to create and delete the data directories (only `lb-<config>` subdirectories) and, in `run.sh`, to turn CPU boost off and on.
+- Passwordless `sudo`, used to create and delete the data directories (only the `lb-<config>-<run id>` subdirectories a run creates) and, in `run.sh`, to turn CPU boost off and on.
 - Python 3.12 and the packages in `requirements.txt`.
 - About 20 GB of free disk space for the data files and the COPY cache.
 
@@ -111,14 +111,21 @@ The published runs took about 2 hours 40 minutes for SIFT1M and about 4 hours fo
 | `convert_cohere.py` | Converts the VectorDBBench parquet files to HDF5 and computes the ground truth |
 | `summarize.py` | Full tables of one result directory (build, QPS and latency per target) |
 | `compare.py` | The fastest configuration of each product, and the ratios, per target and concurrency |
+| `test_recall.py` | Regression tests for the tie-aware recall (`venv/bin/python test_recall.py`) |
 | `results/<dataset>/` | Raw JSON per configuration, `meta.json`, the run log, `summary.md`, `compare.md` |
 
 Each raw JSON file holds the build DDL, the query plan, the width search, QPS and latency of every measurement, and the host state before and after the run (CPU boost, load average, and the number and total CPU use of the other containers on the host).
 
 ## Changes after the published runs
 
-After the published results were produced, `bench.py` changed in two ways:
+After the published results were produced, `bench.py` changed in the following ways. The first two do not change any result.
 - Host-specific values (data directory, server and client CPUs, build threads) became command-line options. The defaults are the values used for the runs. Every `CREATE INDEX` statement recorded in the 26 result files matches the statement the current script generates.
 - The host state no longer records the host name or the names of other containers, only their number and total CPU use. The published result files were edited the same way.
+- Each run uses its own container name and data directory and removes only what it created. Before, a run removed any container and directory of the same configuration name.
+
+The following changes affect the measurement, and **the published results were produced before them and have not been re-measured yet**:
+- **Recall tolerance.** The published runs accepted a returned row when its float32 distance was within `kth * (1 + 1e-5) + 1e-4` of the 10th exact distance. That also accepts some neighbors that are not tied. Against the top 100 of the ground truth, it could accept up to 10 such rows in 100,000 on SIFT1M (recall 0.0001) and up to 51 in 10,000 on Cohere 1M (recall 0.0051). The binary search selects the smallest width that reaches a target, so a selected width can be slightly too small, most of all on Cohere 1M.
+- **Measurement window.** In the published runs, each client process measured its own window after it connected and warmed up, and QPS divided the sum of all processes' queries by the nominal duration. The windows now coincide.
+- **compare.py** keeps failed runs apart from target misses and leaves a ratio blank when AkasicDB Lite or the other product did not reach the target. Its output for the published results is unchanged.
 
 `run.sh` takes the containers to stop from `STOP_CONTAINERS` instead of a fixed name, and the first and last lines of the two run logs were edited to match.

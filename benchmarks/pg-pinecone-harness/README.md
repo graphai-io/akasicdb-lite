@@ -35,7 +35,7 @@ All AkasicDB Lite indexes build with `optimizing_threads = 12`. Both configs use
 
 ## Environment
 
-The same host and conditions as the pg-vector-extensions benchmark: AMD Ryzen 7 9700X with CPU boost off, PGDATA on NVMe, the server container on 12 logical CPUs with a 40 GiB limit and the harness on the other 4. The server runs with the PostgreSQL settings of that benchmark (`PG_CONF` in `bench.py`); the harness adds `maintenance_work_mem = 8GB`, `min_wal_size = 1GB` and `max_wal_size = 4GB` through `ALTER SYSTEM`.
+The same host and conditions as the pg-vector-extensions benchmark: AMD Ryzen 7 9700X with CPU boost off, PGDATA on NVMe, the server container on 12 logical CPUs with a 40 GiB limit and the harness on the other 4. The server runs with the PostgreSQL settings of that benchmark (`PG_CONF` in `bench.py`), passed on the command line. The harness also tries to set `maintenance_work_mem = 8GB`, `min_wal_size = 1GB` and `max_wal_size = 4GB` through `ALTER SYSTEM`, but command-line settings take precedence over `postgresql.auto.conf`. The effective values, recorded in `pg_settings` of each result, are therefore `maintenance_work_mem = 16GB` and `max_wal_size = 32GB` (source: command line) and `min_wal_size = 1GB` (source: configuration file, from `ALTER SYSTEM`). The `config/postgres` section of each result shows what the harness attempted, not these effective values.
 
 | Product | Image | Digest |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Requirements: Linux, Docker, Python 3 (the results were measured with Python 3.1
    PGDATA_PARENT=/path/on/nvme ./run.sh /path/to/pg_pinecone
    ```
 
-   This is how the repeated run in `results/repeat/` was made. `run.sh` first downloads and prepares the dataset, then turns CPU boost off and runs each image in turn in a fresh container. Set `SERVER_CPUS`, `CLIENT_CPUS` and `SERVER_MEM` for another host, and `STOP_CONTAINERS` to stop other containers during the run. Boost and those containers are restored at the end. Each run takes about 10 to 12 minutes after the dataset is prepared.
+   This is how the repeated run in `results/repeat/` was made. `run.sh` first downloads and prepares the dataset, then turns CPU boost off and runs each image in turn in a fresh container. Set `SERVER_CPUS`, `CLIENT_CPUS` and `SERVER_MEM` for another host, and `STOP_CONTAINERS` to stop other containers during the run. Boost and those containers are restored at the end. The script removes only the containers and PGDATA directories it created, and stops with the server log if a server exits or is not ready within `START_TIMEOUT` seconds (default 600). Each run takes about 10 to 12 minutes after the dataset is prepared.
 
 4. Summarize the results:
 
