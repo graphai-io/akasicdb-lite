@@ -1,5 +1,5 @@
 {
- "started": "2026-12-24T22:35:06+09:00",
+ "started": "2026-12-27T20:32:24+09:00",
  "dataset": "cohere-768-euclidean.hdf5",
  "n": 1000000,
  "dim": 768,
@@ -21,11 +21,15 @@
   ],
   "repeats": 3,
   "duration": 20.0,
-  "warmup": 5.0,
+  "warmup": 5,
   "curve": true,
   "curve_duration": 5.0,
   "recall_procs": 4,
   "server_mem": "40g",
+  "server_cpus": "0-5,8-13",
+  "client_cpus": "6,7,14,15",
+  "build_threads": 12,
+  "data_dir": "/data/akasicdb/lite-bench",
   "out": "results/cohere1m"
  },
  "pg_conf": {
@@ -35,14 +39,14 @@
   "work_mem": "64MB",
   "max_connections": "200",
   "max_worker_processes": "32",
-  "max_parallel_workers": "12",
-  "max_parallel_maintenance_workers": "11",
   "max_parallel_workers_per_gather": "0",
   "jit": "off",
   "max_wal_size": "32GB",
   "checkpoint_timeout": "60min",
   "synchronous_commit": "off",
-  "random_page_cost": "1.1"
+  "random_page_cost": "1.1",
+  "max_parallel_workers": "12",
+  "max_parallel_maintenance_workers": "11"
  },
  "server_cpus": "0-5,8-13",
  "client_cpus": [

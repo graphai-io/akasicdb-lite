@@ -2,89 +2,89 @@
 ### Recall@10 >= 0.9, c=1
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9001 | 5,008 | 0.27 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9009 | 3,059 | 0.41 | 1.6x |
-| pg_pinecone | pg_pinecone-native | 0.9046 | 1,606 | 0.77 | 3.1x |
-| pgvector | pgvector-hnsw | 0.9073 | 1,365 | 1.30 | 3.7x |
-| VectorChord | vectorchord-vchordrq | 0.9023 | 1,246 | 1.06 | 4.0x |
-| pgvectorscale | pgvectorscale-diskann | 0.9015 | 527 | 2.77 | 9.5x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9051 | 4,888 | 0.28 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9036 | 3,017 | 0.42 | 1.6x |
+| pg_pinecone | pg_pinecone-native-r99 | 0.9012 | 1,565 | 0.77 | 3.1x |
+| pgvector | pgvector-hnsw | 0.9038 | 1,403 | 1.23 | 3.5x |
+| VectorChord | vectorchord-vchordrq | 0.9022 | 1,306 | 1.03 | 3.7x |
+| pgvectorscale | pgvectorscale-diskann | 0.9013 | 524 | 2.75 | 9.3x |
 
 ### Recall@10 >= 0.95, c=1
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9500 | 4,046 | 0.33 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9507 | 1,835 | 0.68 | 2.2x |
-| pg_pinecone | pg_pinecone-native | 0.9516 | 1,070 | 1.17 | 3.8x |
-| pgvector | pgvector-hnsw | 0.9520 | 955 | 1.77 | 4.2x |
-| VectorChord | vectorchord-vchordrq | 0.9506 | 683 | 1.92 | 5.9x |
-| pgvectorscale | pgvectorscale-diskann | 0.9503 | 255 | 5.54 | 15.8x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9504 | 3,990 | 0.34 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9511 | 1,784 | 0.70 | 2.2x |
+| pg_pinecone | pg_pinecone-native-r99 | 0.9500 | 1,021 | 1.19 | 3.9x |
+| pgvector | pgvector-hnsw | 0.9505 | 947 | 1.81 | 4.2x |
+| VectorChord | vectorchord-vchordrq | 0.9504 | 674 | 1.95 | 5.9x |
+| pgvectorscale | pgvectorscale-diskann | 0.9501 | 268 | 5.22 | 14.9x |
 
 ### Recall@10 >= 0.99, c=1
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9900 | 1,983 | 0.66 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9901 | 757 | 1.57 | 2.6x |
-| pg_pinecone | pg_pinecone-native | 0.9901 | 464 | 2.60 | 4.3x |
-| pgvector | pgvector-hnsw-halfvec | 0.9902 | 375 | 3.96 | 5.3x |
-| VectorChord | vectorchord-vchordrq | 0.9902 | 182 | 6.50 | 10.9x |
-| pgvectorscale | pgvectorscale-diskann | 0.9900 | 29 | 49.23 | 69.3x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9900 | 1,921 | 0.68 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9901 | 738 | 1.64 | 2.6x |
+| pg_pinecone | pg_pinecone-native | 0.9900 | 421 | 2.86 | 4.6x |
+| pgvector | pgvector-hnsw-halfvec | 0.9900 | 369 | 4.01 | 5.2x |
+| VectorChord | vectorchord-vchordrq | 0.9901 | 188 | 6.41 | 10.2x |
+| pgvectorscale | pgvectorscale-diskann | 0.9900 | 32 | 44.14 | 59.3x |
 
 ### Recall@10 >= 0.9, c=8
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9001 | 26,210 | 0.45 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9009 | 18,213 | 0.57 | 1.4x |
-| pgvector | pgvector-hnsw-halfvec | 0.9005 | 8,476 | 1.62 | 3.1x |
-| pg_pinecone | pg_pinecone-native | 0.9046 | 8,378 | 1.29 | 3.1x |
-| VectorChord | vectorchord-vchordrq | 0.9023 | 7,265 | 1.51 | 3.6x |
-| pgvectorscale | pgvectorscale-diskann | 0.9015 | 3,524 | 3.34 | 7.4x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9051 | 25,804 | 0.46 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9036 | 18,057 | 0.58 | 1.4x |
+| pgvector | pgvector-hnsw | 0.9038 | 8,433 | 1.74 | 3.1x |
+| pg_pinecone | pg_pinecone-native | 0.9016 | 8,076 | 1.32 | 3.2x |
+| VectorChord | vectorchord-vchordrq | 0.9022 | 7,693 | 1.44 | 3.4x |
+| pgvectorscale | pgvectorscale-diskann | 0.9013 | 3,498 | 3.33 | 7.4x |
 
 ### Recall@10 >= 0.95, c=8
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9500 | 21,248 | 0.55 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9507 | 10,728 | 0.97 | 2.0x |
-| pgvector | pgvector-hnsw-halfvec | 0.9517 | 5,793 | 2.46 | 3.7x |
-| pg_pinecone | pg_pinecone-native | 0.9516 | 5,412 | 2.04 | 3.9x |
-| VectorChord | vectorchord-vchordrq | 0.9506 | 3,876 | 2.79 | 5.5x |
-| pgvectorscale | pgvectorscale-diskann | 0.9503 | 1,674 | 6.88 | 12.7x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9504 | 21,056 | 0.55 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9511 | 10,487 | 1.00 | 2.0x |
+| pgvector | pgvector-hnsw-halfvec | 0.9504 | 5,805 | 2.39 | 3.6x |
+| pg_pinecone | pg_pinecone-native | 0.9513 | 5,088 | 2.12 | 4.1x |
+| VectorChord | vectorchord-vchordrq | 0.9504 | 3,823 | 2.84 | 5.5x |
+| pgvectorscale | pgvectorscale-diskann | 0.9501 | 1,759 | 6.45 | 12.0x |
 
 ### Recall@10 >= 0.99, c=8
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9900 | 10,102 | 1.12 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9901 | 4,310 | 2.36 | 2.3x |
-| pg_pinecone | pg_pinecone-native-r99 | 0.9902 | 2,360 | 4.52 | 4.3x |
-| pgvector | pgvector-hnsw-halfvec | 0.9902 | 2,268 | 5.50 | 4.5x |
-| VectorChord | vectorchord-vchordrq | 0.9902 | 992 | 10.11 | 10.2x |
-| pgvectorscale | pgvectorscale-diskann | 0.9900 | 174 | 67.91 | 58.2x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9900 | 9,783 | 1.16 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9901 | 4,194 | 2.47 | 2.3x |
+| pgvector | pgvector-hnsw-halfvec | 0.9900 | 2,237 | 5.56 | 4.4x |
+| pg_pinecone | pg_pinecone-native | 0.9900 | 2,193 | 4.85 | 4.5x |
+| VectorChord | vectorchord-vchordrq | 0.9901 | 997 | 10.14 | 9.8x |
+| pgvectorscale | pgvectorscale-diskann | 0.9900 | 206 | 56.89 | 47.5x |
 
 ### Recall@10 >= 0.9, c=32
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9001 | 29,992 | 2.09 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9009 | 23,414 | 2.98 | 1.3x |
-| pgvector | pgvector-hnsw-halfvec | 0.9005 | 10,457 | 8.00 | 2.9x |
-| VectorChord | vectorchord-vchordrq | 0.9023 | 8,308 | 8.68 | 3.6x |
-| pg_pinecone | pg_pinecone-native | 0.9046 | 7,908 | 9.23 | 3.8x |
-| pgvectorscale | pgvectorscale-diskann | 0.9015 | 4,408 | 16.09 | 6.8x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9051 | 29,418 | 2.12 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9036 | 23,281 | 2.98 | 1.3x |
+| pgvector | pgvector-hnsw-halfvec | 0.9010 | 10,176 | 8.30 | 2.9x |
+| VectorChord | vectorchord-vchordrq | 0.9022 | 8,780 | 8.33 | 3.4x |
+| pg_pinecone | pg_pinecone-native | 0.9016 | 7,753 | 9.38 | 3.8x |
+| pgvectorscale | pgvectorscale-diskann | 0.9013 | 4,377 | 16.15 | 6.7x |
 
 ### Recall@10 >= 0.95, c=32
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9500 | 23,941 | 2.69 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9507 | 13,081 | 5.50 | 1.8x |
-| pgvector | pgvector-hnsw-halfvec | 0.9517 | 7,094 | 11.21 | 3.4x |
-| pg_pinecone | pg_pinecone-native | 0.9516 | 5,582 | 12.09 | 4.3x |
-| VectorChord | vectorchord-vchordrq | 0.9506 | 4,394 | 14.16 | 5.4x |
-| pgvectorscale | pgvectorscale-diskann | 0.9503 | 2,063 | 28.31 | 11.6x |
+| AkasicDB Lite | akasicdb-vamana-sq | 0.9504 | 23,530 | 2.74 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9511 | 12,638 | 5.80 | 1.9x |
+| pgvector | pgvector-hnsw-halfvec | 0.9504 | 7,141 | 11.18 | 3.3x |
+| pg_pinecone | pg_pinecone-native | 0.9513 | 5,410 | 12.31 | 4.3x |
+| VectorChord | vectorchord-vchordrq | 0.9504 | 4,325 | 14.72 | 5.4x |
+| pgvectorscale | pgvectorscale-diskann | 0.9501 | 2,170 | 27.23 | 10.8x |
 
 ### Recall@10 >= 0.99, c=32
 | product | fastest config | recall | QPS | P99 ms | AkasicDB Lite is |
 |---|---|---:|---:|---:|---:|
-| AkasicDB Lite | akasicdb-vamana-sq | 0.9900 | 10,977 | 7.03 |  |
-| pg_vectorsearch | pg_vectorsearch-prism | 0.9901 | 5,030 | 12.52 | 2.2x |
-| pgvector | pgvector-hnsw-halfvec | 0.9902 | 2,770 | 22.86 | 4.0x |
-| pg_pinecone | pg_pinecone-native-r99 | 0.9902 | 2,671 | 21.15 | 4.1x |
-| VectorChord | vectorchord-vchordrq | 0.9902 | 1,154 | 39.01 | 9.5x |
-| pgvectorscale | pgvectorscale-diskann | 0.9900 | 199 | 246.47 | 55.2x |
+| AkasicDB Lite | akasicdb-vamana-pq | 0.9900 | 10,680 | 7.14 |  |
+| pg_vectorsearch | pg_vectorsearch-prism | 0.9901 | 4,889 | 12.73 | 2.2x |
+| pgvector | pgvector-hnsw-halfvec | 0.9900 | 2,740 | 22.88 | 3.9x |
+| pg_pinecone | pg_pinecone-native | 0.9900 | 2,484 | 22.03 | 4.3x |
+| VectorChord | vectorchord-vchordrq | 0.9901 | 1,160 | 40.16 | 9.2x |
+| pgvectorscale | pgvectorscale-diskann | 0.9900 | 236 | 216.68 | 45.2x |

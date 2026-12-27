@@ -2,7 +2,7 @@
 
 These scripts compare AkasicDB Lite with five vector search extensions for PostgreSQL on the same host, with the same data and the same PostgreSQL settings. The method follows experiment 01 (search performance and index build) of the AkasicDB Lite release guide.
 
-The results measured on December 24-25, 2026, and how to read them, are in [REPORT.md](REPORT.md).
+The results measured on December 27-28, 2026, and how to read them, are in [REPORT.md](REPORT.md).
 
 ## Products compared
 
@@ -33,7 +33,7 @@ The `CREATE INDEX` statement and the search-width parameter of each configuratio
 
 Every AkasicDB Lite configuration builds with `optimizing_threads = 12`. Its build time includes the wait in `fence_vector_index()` that runs right after `CREATE INDEX` and returns when indexing is complete.
 
-`CONFIGS` also has `pgvectorscale-diskann-plain` (`storage_layout = plain`), but the published results leave it out. pgvectorscale 0.9.1 builds in parallel only with the SBQ layout, so the plain build took 7,109 seconds on SIFT1M in a pilot run.
+`CONFIGS` also has `pgvectorscale-diskann-plain` (`storage_layout = plain`), but the results leave it out. pgvectorscale 0.9.1 builds in parallel only with the SBQ layout, so the plain build took 7,109 seconds on SIFT1M in a pilot run.
 
 ## Method
 
@@ -99,7 +99,7 @@ venv/bin/python compare.py results/sift1m 32
 
 To stop other workloads during the run, name their containers: `STOP_CONTAINERS="name1 name2" ./run.sh ...`. When the run ends, fails or is interrupted, `run.sh` restores CPU boost and restarts the containers it stopped.
 
-The published runs took about 2 hours 40 minutes for SIFT1M and about 4 hours for Cohere 1M. Most of the time goes to the pgvectorscale build and the throughput measurements.
+The runs in `results/` took about 2 hours 40 minutes for SIFT1M and about 4 hours for Cohere 1M. Most of the time goes to the pgvectorscale build and the throughput measurements.
 
 ## Files
 
@@ -116,16 +116,22 @@ The published runs took about 2 hours 40 minutes for SIFT1M and about 4 hours fo
 
 Each raw JSON file holds the build DDL, the query plan, the width search, QPS and latency of every measurement, and the host state before and after the run (CPU boost, load average, and the number and total CPU use of the other containers on the host).
 
-## Changes after the published runs
+## Re-measurement
 
-After the published results were produced, `bench.py` changed in the following ways. The first two do not change any result.
-- Host-specific values (data directory, server and client CPUs, build threads) became command-line options. The defaults are the values used for the runs. Every `CREATE INDEX` statement recorded in the 26 result files matches the statement the current script generates.
-- The host state no longer records the host name or the names of other containers, only their number and total CPU use. The published result files were edited the same way.
-- Each run uses its own container name and data directory and removes only what it created. Before, a run removed any container and directory of the same configuration name.
+The results in `results/` were measured on December 27-28, 2026 with the current `bench.py`. A first run on December 24-25 used an earlier version of the script. A review then found two problems, and both were fixed before the re-measurement:
+- **Recall tolerance.** The first run accepted a returned row when its float32 distance was within `kth * (1 + 1e-5) + 1e-4` of the 10th exact distance. That also accepts some neighbors that are not tied: against the top 100 of the ground truth, up to 10 such rows in 100,000 on SIFT1M (recall 0.0001) and up to 51 in 10,000 on Cohere 1M (recall 0.0051). Since the binary search selects the smallest width that reaches a target, a selected width could be slightly too small.
+- **Measurement window.** In the first run, each client process measured its own window after it connected and warmed up, and QPS divided the sum of all processes' queries by the nominal duration. The windows now coincide.
 
-The following changes affect the measurement, and **the published results were produced before them and have not been re-measured yet**:
-- **Recall tolerance.** The published runs accepted a returned row when its float32 distance was within `kth * (1 + 1e-5) + 1e-4` of the 10th exact distance. That also accepts some neighbors that are not tied. Against the top 100 of the ground truth, it could accept up to 10 such rows in 100,000 on SIFT1M (recall 0.0001) and up to 51 in 10,000 on Cohere 1M (recall 0.0051). The binary search selects the smallest width that reaches a target, so a selected width can be slightly too small, most of all on Cohere 1M.
-- **Measurement window.** In the published runs, each client process measured its own window after it connected and warmed up, and QPS divided the sum of all processes' queries by the nominal duration. The windows now coincide.
-- **compare.py** keeps failed runs apart from target misses and leaves a ratio blank when AkasicDB Lite or the other product did not reach the target. Its output for the published results is unchanged.
+Other changes since the first run do not affect the measurement:
+- Host-specific values (data directory, server and client CPUs, build threads) became command-line options. The defaults are the values used for the runs.
+- The host state records only the number and total CPU use of other containers, not the host name or their names.
+- Each run uses its own container name and data directory and removes only what it created.
+- `compare.py` keeps failed runs apart from target misses and leaves a ratio blank when AkasicDB Lite or the other product did not reach the target.
+- `run.sh` takes the containers to stop from `STOP_CONTAINERS`. The first and last lines of the run logs (`bench.log`) were edited to remove the names of the stopped containers.
 
-`run.sh` takes the containers to stop from `STOP_CONTAINERS` instead of a fixed name, and the first and last lines of the two run logs were edited to match.
+Compared with the first run, the conclusions of [REPORT.md](REPORT.md) did not change. Every index was rebuilt, and graph construction in parallel and IVF clustering do not give the same index twice, so a selected width can move in either direction even without the fixes.
+- **SIFT1M:** the selected width changed at 10 of 36 points, and 103 of 108 QPS values are within 3% of the first run. The largest change is pg_vectorsearch at Recall 0.99 and concurrency 1 (2,241 to 2,056, -8.2%).
+- **Cohere 1M:** the selected width changed at 28 of 39 points, and 100 of 117 QPS values are within 5%. The largest changes are pgvectorscale at Recall 0.99 (width 930 to 813, QPS up to +18.7%) and pg_pinecone at Recall 0.99 (down to -12.6%).
+- The ratios of the fastest AkasicDB Lite configuration to pg_vectorsearch at Recall 0.99 moved by at most 0.2 (SIFT1M concurrency 1: 2.3x to 2.5x).
+
+The first-run result files remain in the git history of this directory.
