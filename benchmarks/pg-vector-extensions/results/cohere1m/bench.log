@@ -1,0 +1,499 @@
+[setup] boost=0 (was 1)
+[20:32:01] dataset data/cohere-768-euclidean.hdf5
+[20:32:24]   1000000 x 768, 1000 queries
+[20:32:26] == akasicdb-hnsw: start graphai/akasicdb-lite:v2026.12.0-pg18
+[20:32:32]    load
+[20:33:14]    build: CREATE INDEX idx ON items USING vectoron (embedding vector_l2_ops) WITH (options = $$
+[20:33:53]    build 38.1 s, index 3441 MiB, added mem 6.73 GiB, avg 7.4 cores
+[20:33:53]    recall sweep
+[20:33:53]     width 10: recall 0.8681
+[20:33:53]     width 16: recall 0.9145
+[20:33:53]     width 24: recall 0.9439
+[20:33:54]     width 32: recall 0.9602
+[20:33:54]     width 48: recall 0.9741
+[20:33:54]     width 64: recall 0.9819
+[20:33:54]     width 96: recall 0.9893
+[20:33:55]     width 128: recall 0.9934
+[20:33:55]     width 192: recall 0.9968
+[20:33:56]     width 13: recall 0.8974
+[20:33:56]     width 14: recall 0.9036
+[20:33:56]     width 28: recall 0.9522
+[20:33:56]     width 26: recall 0.9485
+[20:33:56]     width 27: recall 0.9508
+[20:33:57]     width 112: recall 0.9915
+[20:33:57]     width 104: recall 0.9905
+[20:33:57]     width 100: recall 0.9900
+[20:33:58]     width 98: recall 0.9898
+[20:33:58]     width 99: recall 0.9900
+[20:35:13]    target 0.9 width 14 c=1: QPS 3,752 [3,751-3,755] p95 0.35 ms client cpu 1%
+[20:36:28]    target 0.9 width 14 c=8: QPS 15,392 [15,376-15,407] p95 0.72 ms client cpu 9%
+[20:37:44]    target 0.9 width 14 c=32: QPS 14,920 [14,858-14,924] p95 3.67 ms client cpu 35%
+[20:38:59]    target 0.95 width 27 c=1: QPS 2,820 [2,801-2,824] p95 0.46 ms client cpu 1%
+[20:40:14]    target 0.95 width 27 c=8: QPS 10,645 [10,640-10,680] p95 1.03 ms client cpu 6%
+[20:41:29]    target 0.95 width 27 c=32: QPS 10,203 [10,198-10,209] p95 5.43 ms client cpu 28%
+[20:42:44]    target 0.99 width 99 c=1: QPS 1,206 [1,192-1,207] p95 1.06 ms client cpu 0%
+[20:43:59]    target 0.99 width 99 c=8: QPS 3,865 [3,855-3,868] p95 2.83 ms client cpu 5%
+[20:45:15]    target 0.99 width 99 c=32: QPS 3,895 [3,895-3,898] p95 14.69 ms client cpu 11%
+[20:45:15]    curve (c=32, one run per width)
+[20:48:34] == akasicdb-hnsw-sq: start graphai/akasicdb-lite:v2026.12.0-pg18
+[20:48:40]    load
+[20:49:22]    build: CREATE INDEX idx ON items USING vectoron (embedding vector_l2_ops) WITH (options = $$
+[20:50:04]    build 41.0 s, index 4173 MiB, added mem 7.36 GiB, avg 7.3 cores
+[20:50:04]    recall sweep
+[20:50:04]     width 10: recall 0.8555
+[20:50:04]     width 16: recall 0.9204
+[20:50:04]     width 24: recall 0.9448
+[20:50:05]     width 32: recall 0.9591
+[20:50:05]     width 48: recall 0.9720
+[20:50:05]     width 64: recall 0.9815
+[20:50:05]     width 96: recall 0.9878
+[20:50:06]     width 128: recall 0.9923
+[20:50:06]     width 192: recall 0.9954
+[20:50:06]     width 256: recall 0.9981
+[20:50:07]     width 13: recall 0.8933
+[20:50:07]     width 14: recall 0.9051
+[20:50:07]     width 28: recall 0.9542
+[20:50:07]     width 26: recall 0.9503
+[20:50:07]     width 25: recall 0.9477
+[20:50:07]     width 112: recall 0.9902
+[20:50:08]     width 104: recall 0.9882
+[20:50:08]     width 108: recall 0.9897
+[20:50:08]     width 110: recall 0.9898
+[20:50:09]     width 111: recall 0.9902
+[20:51:24]    target 0.9 width 14 c=1: QPS 3,801 [3,795-3,814] p95 0.34 ms client cpu 1%
+[20:52:39]    target 0.9 width 14 c=8: QPS 21,857 [21,846-21,857] p95 0.48 ms client cpu 11%
+[20:53:54]    target 0.9 width 14 c=32: QPS 26,611 [26,601-26,684] p95 1.97 ms client cpu 21%
+[20:55:09]    target 0.95 width 26 c=1: QPS 2,902 [2,902-2,915] p95 0.44 ms client cpu 1%
+[20:56:24]    target 0.95 width 26 c=8: QPS 16,825 [16,819-16,866] p95 0.63 ms client cpu 9%
+[20:57:40]    target 0.95 width 26 c=32: QPS 20,299 [20,279-20,313] p95 2.67 ms client cpu 20%
+[20:58:55]    target 0.99 width 111 c=1: QPS 1,124 [1,124-1,126] p95 1.11 ms client cpu 0%
+[21:00:10]    target 0.99 width 111 c=8: QPS 6,396 [6,383-6,401] p95 1.71 ms client cpu 3%
+[21:01:25]    target 0.99 width 111 c=32: QPS 7,659 [7,655-7,660] p95 7.78 ms client cpu 13%
+[21:01:25]    curve (c=32, one run per width)
+[21:04:56] == akasicdb-hnsw-pq: start graphai/akasicdb-lite:v2026.12.0-pg18
+[21:05:01]    load
+[21:05:42]    build: CREATE INDEX idx ON items USING vectoron (embedding vector_l2_ops) WITH (options = $$
+[21:07:23]    build 100.0 s, index 3629 MiB, added mem 6.69 GiB, avg 10.2 cores
+[21:07:23]    recall sweep
+[21:07:23]     width 10: recall 0.8371
+[21:07:24]     width 16: recall 0.9168
+[21:07:24]     width 24: recall 0.9459
+[21:07:24]     width 32: recall 0.9609
+[21:07:24]     width 48: recall 0.9768
+[21:07:24]     width 64: recall 0.9841
+[21:07:25]     width 96: recall 0.9894
+[21:07:25]     width 128: recall 0.9928
+[21:07:25]     width 192: recall 0.9968
+[21:07:26]     width 256: recall 0.9983
+[21:07:26]     width 13: recall 0.8946
+[21:07:26]     width 14: recall 0.9028
+[21:07:26]     width 28: recall 0.9551
+[21:07:26]     width 26: recall 0.9524
+[21:07:27]     width 25: recall 0.9479
+[21:07:27]     width 112: recall 0.9909
+[21:07:27]     width 104: recall 0.9904
+[21:07:27]     width 100: recall 0.9899
+[21:07:28]     width 102: recall 0.9903
+[21:07:28]     width 101: recall 0.9902
+[21:08:43]    target 0.9 width 14 c=1: QPS 3,409 [3,388-3,419] p95 0.38 ms client cpu 1%
+[21:09:58]    target 0.9 width 14 c=8: QPS 20,054 [20,047-20,128] p95 0.53 ms client cpu 11%
+[21:11:14]    target 0.9 width 14 c=32: QPS 24,295 [24,275-24,312] p95 2.18 ms client cpu 20%
+[21:12:29]    target 0.95 width 26 c=1: QPS 2,638 [2,622-2,641] p95 0.48 ms client cpu 1%
+[21:13:44]    target 0.95 width 26 c=8: QPS 15,547 [15,539-15,596] p95 0.69 ms client cpu 8%
+[21:14:59]    target 0.95 width 26 c=32: QPS 18,750 [18,599-18,780] p95 2.93 ms client cpu 19%
+[21:16:14]    target 0.99 width 101 c=1: QPS 1,108 [1,106-1,110] p95 1.14 ms client cpu 0%
+[21:17:29]    target 0.99 width 101 c=8: QPS 6,526 [6,516-6,530] p95 1.72 ms client cpu 3%
+[21:18:45]    target 0.99 width 101 c=32: QPS 7,833 [7,831-7,835] p95 7.66 ms client cpu 12%
+[21:18:45]    curve (c=32, one run per width)
+[21:22:13] == akasicdb-vamana: start graphai/akasicdb-lite:v2026.12.0-pg18
+[21:22:18]    load
+[21:22:59]    build: CREATE INDEX idx ON items USING vectoron (embedding vector_l2_ops) WITH (options = $$
+[21:23:39]    build 38.1 s, index 3189 MiB, added mem 6.54 GiB, avg 7.4 cores
+[21:23:39]    recall sweep
+[21:23:39]     width 10: recall 0.8687
+[21:23:39]     width 16: recall 0.9133
+[21:23:39]     width 24: recall 0.9454
+[21:23:39]     width 32: recall 0.9588
+[21:23:40]     width 48: recall 0.9746
+[21:23:40]     width 64: recall 0.9810
+[21:23:40]     width 96: recall 0.9874
+[21:23:41]     width 128: recall 0.9923
+[21:23:41]     width 192: recall 0.9966
+[21:23:42]     width 256: recall 0.9978
+[21:23:42]     width 13: recall 0.8927
+[21:23:42]     width 14: recall 0.9011
+[21:23:42]     width 28: recall 0.9532
+[21:23:42]     width 26: recall 0.9494
+[21:23:43]     width 27: recall 0.9522
+[21:23:43]     width 112: recall 0.9903
+[21:23:43]     width 104: recall 0.9886
+[21:23:44]     width 108: recall 0.9889
+[21:23:44]     width 110: recall 0.9891
+[21:23:45]     width 111: recall 0.9893
+[21:25:00]    target 0.9 width 14 c=1: QPS 3,825 [3,794-3,826] p95 0.34 ms client cpu 1%
+[21:26:15]    target 0.9 width 14 c=8: QPS 15,556 [15,537-15,560] p95 0.71 ms client cpu 9%
+[21:27:30]    target 0.9 width 14 c=32: QPS 15,176 [15,168-15,177] p95 3.57 ms client cpu 37%
+[21:28:45]    target 0.95 width 27 c=1: QPS 2,845 [2,836-2,847] p95 0.45 ms client cpu 1%
+[21:30:00]    target 0.95 width 27 c=8: QPS 10,691 [10,686-10,696] p95 1.02 ms client cpu 6%
+[21:31:16]    target 0.95 width 27 c=32: QPS 10,351 [10,344-10,352] p95 5.32 ms client cpu 29%
+[21:32:31]    target 0.99 width 112 c=1: QPS 1,089 [1,088-1,090] p95 1.16 ms client cpu 0%
+[21:33:46]    target 0.99 width 112 c=8: QPS 3,426 [3,416-3,430] p95 3.17 ms client cpu 6%
+[21:35:02]    target 0.99 width 112 c=32: QPS 3,555 [3,553-3,555] p95 15.48 ms client cpu 10%
+[21:35:02]    curve (c=32, one run per width)
+[21:38:31] == akasicdb-vamana-sq: start graphai/akasicdb-lite:v2026.12.0-pg18
+[21:38:36]    load
+[21:39:18]    build: CREATE INDEX idx ON items USING vectoron (embedding vector_l2_ops) WITH (options = $$
+[21:40:01]    build 41.7 s, index 3358 MiB, added mem 7.90 GiB, avg 7.0 cores
+[21:40:01]    recall sweep
+[21:40:01]     width 10: recall 0.7185
+[21:40:01]     width 16: recall 0.8589
+[21:40:01]     width 24: recall 0.9197
+[21:40:01]     width 32: recall 0.9462
+[21:40:01]     width 48: recall 0.9667
+[21:40:02]     width 64: recall 0.9788
+[21:40:02]     width 96: recall 0.9882
+[21:40:02]     width 128: recall 0.9910
+[21:40:02]     width 192: recall 0.9943
+[21:40:03]     width 256: recall 0.9960
+[21:40:03]     width 20: recall 0.8979
+[21:40:03]     width 22: recall 0.9105
+[21:40:03]     width 21: recall 0.9051
+[21:40:03]     width 40: recall 0.9569
+[21:40:03]     width 36: recall 0.9532
+[21:40:03]     width 34: recall 0.9504
+[21:40:03]     width 33: recall 0.9484
+[21:40:03]     width 112: recall 0.9898
+[21:40:04]     width 120: recall 0.9907
+[21:40:04]     width 116: recall 0.9902
+[21:40:04]     width 114: recall 0.9899
+[21:40:04]     width 115: recall 0.9900
+[21:41:19]    target 0.9 width 21 c=1: QPS 4,888 [4,865-4,945] p95 0.25 ms client cpu 2%
+[21:42:34]    target 0.9 width 21 c=8: QPS 25,804 [25,739-25,826] p95 0.39 ms client cpu 14%
+[21:43:50]    target 0.9 width 21 c=32: QPS 29,418 [29,364-29,484] p95 1.75 ms client cpu 22%
+[21:45:05]    target 0.95 width 34 c=1: QPS 3,990 [3,986-3,995] p95 0.30 ms client cpu 1%
+[21:46:20]    target 0.95 width 34 c=8: QPS 21,056 [20,997-21,080] p95 0.48 ms client cpu 11%
+[21:47:36]    target 0.95 width 34 c=32: QPS 23,530 [23,522-23,582] p95 2.24 ms client cpu 21%
+[21:48:51]    target 0.99 width 115 c=1: QPS 1,921 [1,921-1,922] p95 0.63 ms client cpu 1%
+[21:50:06]    target 0.99 width 115 c=8: QPS 9,783 [9,755-9,785] p95 1.09 ms client cpu 5%
+[21:51:21]    target 0.99 width 115 c=32: QPS 10,578 [10,568-10,588] p95 5.55 ms client cpu 18%
+[21:51:21]    curve (c=32, one run per width)
+[21:55:10] == akasicdb-vamana-pq: start graphai/akasicdb-lite:v2026.12.0-pg18
+[21:55:15]    load
+[21:55:56]    build: CREATE INDEX idx ON items USING vectoron (embedding vector_l2_ops) WITH (options = $$
+[21:57:19]    build 82.0 s, index 3316 MiB, added mem 7.03 GiB, avg 9.7 cores
+[21:57:19]    recall sweep
+[21:57:19]     width 10: recall 0.7331
+[21:57:19]     width 16: recall 0.8718
+[21:57:20]     width 24: recall 0.9302
+[21:57:20]     width 32: recall 0.9562
+[21:57:20]     width 48: recall 0.9715
+[21:57:20]     width 64: recall 0.9812
+[21:57:20]     width 96: recall 0.9910
+[21:57:21]     width 128: recall 0.9937
+[21:57:21]     width 192: recall 0.9969
+[21:57:21]     width 20: recall 0.9089
+[21:57:21]     width 18: recall 0.8923
+[21:57:21]     width 19: recall 0.8998
+[21:57:22]     width 28: recall 0.9478
+[21:57:22]     width 30: recall 0.9514
+[21:57:22]     width 29: recall 0.9495
+[21:57:22]     width 80: recall 0.9875
+[21:57:22]     width 88: recall 0.9899
+[21:57:23]     width 92: recall 0.9904
+[21:57:23]     width 90: recall 0.9902
+[21:57:23]     width 89: recall 0.9900
+[21:58:38]    target 0.9 width 20 c=1: QPS 3,279 [3,276-3,301] p95 0.39 ms client cpu 1%
+[21:59:53]    target 0.9 width 20 c=8: QPS 20,008 [20,003-20,015] p95 0.52 ms client cpu 10%
+[22:01:09]    target 0.9 width 20 c=32: QPS 24,604 [24,529-24,642] p95 2.15 ms client cpu 18%
+[22:02:24]    target 0.95 width 30 c=1: QPS 2,704 [2,698-2,709] p95 0.47 ms client cpu 1%
+[22:03:39]    target 0.95 width 30 c=8: QPS 16,708 [16,666-16,728] p95 0.62 ms client cpu 9%
+[22:04:54]    target 0.95 width 30 c=32: QPS 20,702 [20,541-20,758] p95 2.66 ms client cpu 16%
+[22:06:09]    target 0.99 width 89 c=1: QPS 1,338 [1,322-1,342] p95 0.95 ms client cpu 0%
+[22:07:24]    target 0.99 width 89 c=8: QPS 8,543 [8,534-8,545] p95 1.23 ms client cpu 4%
+[22:08:40]    target 0.99 width 89 c=32: QPS 10,680 [10,671-10,681] p95 5.44 ms client cpu 12%
+[22:08:40]    curve (c=32, one run per width)
+[22:12:08] == pgvector-hnsw: start pgvector/pgvector:pg18
+[22:12:13]    load
+[22:13:21]    build: CREATE INDEX idx ON items USING hnsw (embedding vector_l2_ops) WITH (m = 32, ef_constructi
+[22:19:05]    build 341.2 s, index 3906 MiB, added mem 23.52 GiB, avg 11.7 cores
+[22:19:05]    recall sweep
+[22:19:06]     width 10: recall 0.8950
+[22:19:06]     width 16: recall 0.9286
+[22:19:06]     width 24: recall 0.9505
+[22:19:07]     width 32: recall 0.9634
+[22:19:08]     width 48: recall 0.9794
+[22:19:08]     width 64: recall 0.9855
+[22:19:09]     width 96: recall 0.9916
+[22:19:11]     width 128: recall 0.9945
+[22:19:12]     width 192: recall 0.9961
+[22:19:13]     width 13: recall 0.9139
+[22:19:13]     width 11: recall 0.9038
+[22:19:13]     width 20: recall 0.9408
+[22:19:14]     width 22: recall 0.9463
+[22:19:14]     width 23: recall 0.9481
+[22:19:15]     width 80: recall 0.9887
+[22:19:16]     width 88: recall 0.9906
+[22:19:17]     width 84: recall 0.9895
+[22:19:18]     width 86: recall 0.9904
+[22:19:19]     width 85: recall 0.9902
+[22:20:34]    target 0.9 width 11 c=1: QPS 1,403 [1,403-1,410] p95 1.05 ms client cpu 1%
+[22:21:49]    target 0.9 width 11 c=8: QPS 8,433 [8,432-8,440] p95 1.44 ms client cpu 4%
+[22:23:05]    target 0.9 width 11 c=32: QPS 9,699 [9,674-9,717] p95 6.75 ms client cpu 17%
+[22:24:20]    target 0.95 width 24 c=1: QPS 947 [938-947] p95 1.48 ms client cpu 0%
+[22:25:35]    target 0.95 width 24 c=8: QPS 5,585 [5,584-5,585] p95 2.10 ms client cpu 3%
+[22:26:50]    target 0.95 width 24 c=32: QPS 6,417 [6,410-6,421] p95 10.05 ms client cpu 12%
+[22:28:05]    target 0.99 width 85 c=1: QPS 368 [368-368] p95 3.73 ms client cpu 0%
+[22:29:20]    target 0.99 width 85 c=8: QPS 2,112 [2,111-2,114] p95 5.57 ms client cpu 3%
+[22:30:36]    target 0.99 width 85 c=32: QPS 2,450 [2,450-2,451] p95 21.85 ms client cpu 5%
+[22:30:36]    curve (c=32, one run per width)
+[22:33:55] == pgvector-hnsw-halfvec: start pgvector/pgvector:pg18
+[22:34:02]    load
+[22:35:15]    build: CREATE INDEX idx ON items USING hnsw ((embedding::halfvec({dim})) halfvec_l2_ops) WITH (m 
+[22:39:56]    build 278.1 s, index 2026 MiB, added mem 21.70 GiB, avg 11.8 cores
+[22:39:56]    recall sweep
+[22:39:56]     width 10: recall 0.8843
+[22:39:56]     width 16: recall 0.9225
+[22:39:57]     width 24: recall 0.9504
+[22:39:57]     width 32: recall 0.9636
+[22:39:58]     width 48: recall 0.9797
+[22:39:58]     width 64: recall 0.9835
+[22:39:59]     width 96: recall 0.9915
+[22:40:01]     width 128: recall 0.9940
+[22:40:02]     width 192: recall 0.9954
+[22:40:02]     width 13: recall 0.9080
+[22:40:03]     width 11: recall 0.8935
+[22:40:03]     width 12: recall 0.9010
+[22:40:03]     width 20: recall 0.9377
+[22:40:04]     width 22: recall 0.9453
+[22:40:04]     width 23: recall 0.9479
+[22:40:05]     width 80: recall 0.9884
+[22:40:06]     width 88: recall 0.9900
+[22:40:07]     width 84: recall 0.9891
+[22:40:07]     width 86: recall 0.9899
+[22:40:08]     width 87: recall 0.9900
+[22:41:23]    target 0.9 width 12 c=1: QPS 1,287 [1,286-1,288] p95 1.14 ms client cpu 0%
+[22:42:39]    target 0.9 width 12 c=8: QPS 8,193 [8,184-8,210] p95 1.46 ms client cpu 4%
+[22:43:54]    target 0.9 width 12 c=32: QPS 10,176 [10,167-10,220] p95 6.41 ms client cpu 16%
+[22:45:09]    target 0.95 width 24 c=1: QPS 916 [914-917] p95 1.56 ms client cpu 0%
+[22:46:24]    target 0.95 width 24 c=8: QPS 5,805 [5,797-5,814] p95 2.03 ms client cpu 3%
+[22:47:40]    target 0.95 width 24 c=32: QPS 7,141 [7,139-7,145] p95 9.26 ms client cpu 12%
+[22:48:55]    target 0.99 width 87 c=1: QPS 369 [368-369] p95 3.72 ms client cpu 0%
+[22:50:10]    target 0.99 width 87 c=8: QPS 2,237 [2,235-2,237] p95 5.15 ms client cpu 2%
+[22:51:25]    target 0.99 width 87 c=32: QPS 2,740 [2,731-2,741] p95 20.06 ms client cpu 5%
+[22:51:25]    curve (c=32, one run per width)
+[22:54:54] == vectorchord-vchordrq: start tensorchord/vchord-postgres:pg18-v1.1.1
+[22:55:01]    load
+[22:56:14]    build: CREATE INDEX idx ON items USING vchordrq (embedding vector_l2_ops) WITH (options = $$
+[22:56:45]    build 27.7 s, index 4114 MiB, added mem 7.86 GiB, avg 10.1 cores
+[22:56:45]    recall sweep
+[22:56:45]     width 1: recall 0.4583
+[22:56:45]     width 2: recall 0.5822
+[22:56:46]     width 4: recall 0.7045
+[22:56:46]     width 8: recall 0.7981
+[22:56:46]     width 12: recall 0.8396
+[22:56:46]     width 16: recall 0.8679
+[22:56:47]     width 24: recall 0.9022
+[22:56:47]     width 32: recall 0.9222
+[22:56:47]     width 48: recall 0.9431
+[22:56:48]     width 64: recall 0.9561
+[22:56:49]     width 96: recall 0.9712
+[22:56:50]     width 128: recall 0.9808
+[22:56:51]     width 192: recall 0.9888
+[22:56:53]     width 256: recall 0.9917
+[22:56:56]     width 384: recall 0.9945
+[22:56:59]     width 512: recall 0.9955
+[22:57:00]     width 20: recall 0.8877
+[22:57:00]     width 22: recall 0.8957
+[22:57:00]     width 23: recall 0.8994
+[22:57:01]     width 56: recall 0.9504
+[22:57:01]     width 52: recall 0.9470
+[22:57:02]     width 54: recall 0.9483
+[22:57:02]     width 55: recall 0.9493
+[22:57:04]     width 224: recall 0.9901
+[22:57:05]     width 208: recall 0.9895
+[22:57:07]     width 216: recall 0.9898
+[22:57:09]     width 220: recall 0.9899
+[22:57:10]     width 222: recall 0.9901
+[22:57:12]     width 221: recall 0.9901
+[22:58:27]    target 0.9 width 24 c=1: QPS 1,306 [1,304-1,314] p95 0.94 ms client cpu 0%
+[22:59:42]    target 0.9 width 24 c=8: QPS 7,693 [7,667-7,716] p95 1.32 ms client cpu 4%
+[23:00:58]    target 0.9 width 24 c=32: QPS 8,780 [8,765-8,781] p95 6.97 ms client cpu 15%
+[23:02:13]    target 0.95 width 56 c=1: QPS 674 [672-674] p95 1.78 ms client cpu 0%
+[23:03:28]    target 0.95 width 56 c=8: QPS 3,823 [3,803-3,833] p95 2.62 ms client cpu 3%
+[23:04:43]    target 0.95 width 56 c=32: QPS 4,325 [4,310-4,326] p95 12.33 ms client cpu 9%
+[23:05:58]    target 0.99 width 221 c=1: QPS 188 [187-188] p95 6.05 ms client cpu 0%
+[23:07:13]    target 0.99 width 221 c=8: QPS 997 [996-999] p95 9.61 ms client cpu 2%
+[23:08:29]    target 0.99 width 221 c=32: QPS 1,160 [1,160-1,162] p95 36.88 ms client cpu 3%
+[23:08:29]    curve (c=32, one run per width)
+[23:13:29] == pgvectorscale-diskann: start timescale/timescaledb-ha:pg18.7-ts2.32.3-oss
+[23:13:34]    load
+[23:14:44]    build: CREATE INDEX idx ON items USING diskann (embedding vector_l2_ops) WITH (num_neighbors = 64
+[23:28:00]    build 794.4 s, index 710 MiB, added mem 22.82 GiB, avg 5.9 cores
+[23:28:00]    recall sweep
+[23:28:00]     width 10: recall 0.8067
+[23:28:00]     width 16: recall 0.8568
+[23:28:01]     width 24: recall 0.8934
+[23:28:02]     width 32: recall 0.9131
+[23:28:03]     width 48: recall 0.9359
+[23:28:04]     width 64: recall 0.9492
+[23:28:05]     width 96: recall 0.9607
+[23:28:07]     width 128: recall 0.9685
+[23:28:10]     width 192: recall 0.9757
+[23:28:13]     width 256: recall 0.9794
+[23:28:18]     width 384: recall 0.9841
+[23:28:24]     width 512: recall 0.9874
+[23:28:32]     width 768: recall 0.9898
+[23:28:43]     width 1000: recall 0.9911
+[23:28:43]     width 28: recall 0.9056
+[23:28:44]     width 26: recall 0.9013
+[23:28:44]     width 25: recall 0.8972
+[23:28:46]     width 80: recall 0.9556
+[23:28:47]     width 72: recall 0.9520
+[23:28:48]     width 68: recall 0.9503
+[23:28:49]     width 66: recall 0.9498
+[23:28:50]     width 67: recall 0.9501
+[23:28:59]     width 884: recall 0.9908
+[23:29:08]     width 826: recall 0.9902
+[23:29:17]     width 797: recall 0.9899
+[23:29:26]     width 811: recall 0.9899
+[23:29:34]     width 818: recall 0.9901
+[23:29:43]     width 814: recall 0.9901
+[23:29:52]     width 812: recall 0.9899
+[23:30:00]     width 813: recall 0.9900
+[23:31:15]    target 0.9 width 26 c=1: QPS 524 [524-525] p95 2.48 ms client cpu 0%
+[23:32:31]    target 0.9 width 26 c=8: QPS 3,498 [3,490-3,499] p95 2.97 ms client cpu 2%
+[23:33:46]    target 0.9 width 26 c=32: QPS 4,377 [4,364-4,378] p95 12.71 ms client cpu 7%
+[23:35:01]    target 0.95 width 67 c=1: QPS 268 [265-268] p95 4.82 ms client cpu 0%
+[23:36:16]    target 0.95 width 67 c=8: QPS 1,759 [1,758-1,759] p95 5.92 ms client cpu 1%
+[23:37:31]    target 0.95 width 67 c=32: QPS 2,170 [2,170-2,170] p95 22.94 ms client cpu 4%
+[23:38:47]    target 0.99 width 813 c=1: QPS 32 [32-32] p95 40.30 ms client cpu 0%
+[23:40:02]    target 0.99 width 813 c=8: QPS 206 [206-206] p95 52.40 ms client cpu 0%
+[23:41:18]    target 0.99 width 813 c=32: QPS 236 [236-236] p95 192.84 ms client cpu 1%
+[23:41:18]    curve (c=32, one run per width)
+[23:46:30] == pg_vectorsearch-prism: start timescale/timescaledb-ha:pg18.7-ts2.32.3-oss
+[23:46:36]    load
+[23:47:46]    build: CREATE INDEX idx ON items USING prism (embedding vec32_l2_ops)
+[23:48:36]    build 48.4 s, index 241 MiB, added mem 6.78 GiB, avg 5.7 cores
+[23:48:36]    recall sweep
+[23:48:36]     width 1: recall 0.4871
+[23:48:36]     width 2: recall 0.6342
+[23:48:36]     width 4: recall 0.7441
+[23:48:36]     width 8: recall 0.8366
+[23:48:36]     width 12: recall 0.8747
+[23:48:37]     width 16: recall 0.8994
+[23:48:37]     width 24: recall 0.9266
+[23:48:37]     width 32: recall 0.9427
+[23:48:37]     width 48: recall 0.9610
+[23:48:37]     width 64: recall 0.9717
+[23:48:38]     width 96: recall 0.9836
+[23:48:38]     width 128: recall 0.9892
+[23:48:39]     width 192: recall 0.9951
+[23:48:40]     width 256: recall 0.9975
+[23:48:40]     width 20: recall 0.9149
+[23:48:40]     width 18: recall 0.9079
+[23:48:40]     width 17: recall 0.9036
+[23:48:40]     width 40: recall 0.9511
+[23:48:40]     width 36: recall 0.9470
+[23:48:41]     width 38: recall 0.9490
+[23:48:41]     width 39: recall 0.9497
+[23:48:41]     width 160: recall 0.9930
+[23:48:42]     width 144: recall 0.9913
+[23:48:42]     width 136: recall 0.9903
+[23:48:43]     width 132: recall 0.9896
+[23:48:43]     width 134: recall 0.9901
+[23:48:44]     width 133: recall 0.9898
+[23:49:59]    target 0.9 width 17 c=1: QPS 3,017 [3,007-3,035] p95 0.39 ms client cpu 1%
+[23:51:14]    target 0.9 width 17 c=8: QPS 18,057 [18,036-18,061] p95 0.54 ms client cpu 9%
+[23:52:29]    target 0.9 width 17 c=32: QPS 23,281 [23,146-23,427] p95 2.32 ms client cpu 25%
+[23:53:44]    target 0.95 width 40 c=1: QPS 1,784 [1,780-1,790] p95 0.65 ms client cpu 1%
+[23:55:00]    target 0.95 width 40 c=8: QPS 10,487 [10,481-10,492] p95 0.93 ms client cpu 5%
+[23:56:15]    target 0.95 width 40 c=32: QPS 12,638 [12,622-12,695] p95 4.62 ms client cpu 21%
+[23:57:30]    target 0.99 width 134 c=1: QPS 738 [732-741] p95 1.54 ms client cpu 0%
+[23:58:45]    target 0.99 width 134 c=8: QPS 4,194 [4,194-4,210] p95 2.32 ms client cpu 3%
+[00:00:01]    target 0.99 width 134 c=32: QPS 4,889 [4,885-4,891] p95 11.48 ms client cpu 10%
+[00:00:01]    curve (c=32, one run per width)
+[00:04:41] == pg_pinecone-native: start pineconeteam/pg_pinecone:0.15.0-pg18
+[00:04:47]    load
+[00:05:55]    build: CREATE INDEX idx ON items USING pinecone (embedding vector_l2_ops) WITH (mode = 'local')
+[00:06:14]    build 17.6 s, index 130 MiB, added mem 6.93 GiB, avg 5.2 cores
+[00:06:14]    recall sweep
+[00:06:14]     width 0.0020: recall 0.5823
+[00:06:15]     width 0.0040: recall 0.7099
+[00:06:15]     width 0.0060: recall 0.7778
+[00:06:15]     width 0.0100: recall 0.8432
+[00:06:15]     width 0.0150: recall 0.8823
+[00:06:15]     width 0.0200: recall 0.9104
+[00:06:16]     width 0.0300: recall 0.9377
+[00:06:16]     width 0.0500: recall 0.9644
+[00:06:17]     width 0.0750: recall 0.9791
+[00:06:17]     width 0.1000: recall 0.9865
+[00:06:18]     width 0.1500: recall 0.9944
+[00:06:19]     width 0.2000: recall 0.9960
+[00:06:20]     width 0.0175: recall 0.9016
+[00:06:20]     width 0.0163: recall 0.8963
+[00:06:20]     width 0.0169: recall 0.8963
+[00:06:21]     width 0.0400: recall 0.9544
+[00:06:21]     width 0.0350: recall 0.9466
+[00:06:21]     width 0.0375: recall 0.9513
+[00:06:22]     width 0.0363: recall 0.9498
+[00:06:22]     width 0.0369: recall 0.9498
+[00:06:23]     width 0.1250: recall 0.9911
+[00:06:24]     width 0.1125: recall 0.9892
+[00:06:24]     width 0.1187: recall 0.9900
+[00:06:25]     width 0.1156: recall 0.9896
+[00:06:26]     width 0.1172: recall 0.9898
+[00:06:27]     width 0.1179: recall 0.9898
+[00:07:42]    target 0.9 width 0.0175 c=1: QPS 1,548 [1,536-1,551] p95 0.74 ms client cpu 1%
+[00:08:57]    target 0.9 width 0.0175 c=8: QPS 8,076 [8,044-8,092] p95 1.22 ms client cpu 5%
+[00:10:12]    target 0.9 width 0.0175 c=32: QPS 7,753 [7,737-7,777] p95 7.87 ms client cpu 18%
+[00:11:27]    target 0.95 width 0.0375 c=1: QPS 1,004 [1,000-1,007] p95 1.15 ms client cpu 0%
+[00:12:42]    target 0.95 width 0.0375 c=8: QPS 5,088 [5,080-5,108] p95 1.97 ms client cpu 4%
+[00:13:58]    target 0.95 width 0.0375 c=32: QPS 5,410 [5,407-5,420] p95 10.90 ms client cpu 12%
+[00:15:13]    target 0.99 width 0.1187 c=1: QPS 421 [419-426] p95 2.68 ms client cpu 0%
+[00:16:28]    target 0.99 width 0.1187 c=8: QPS 2,193 [2,185-2,198] p95 4.60 ms client cpu 3%
+[00:17:43]    target 0.99 width 0.1187 c=32: QPS 2,484 [2,474-2,485] p95 19.82 ms client cpu 6%
+[00:17:43]    curve (c=32, one run per width)
+[00:22:13] == pg_pinecone-native-r99: start pineconeteam/pg_pinecone:0.15.0-pg18
+[00:22:19]    load
+[00:23:26]    build: CREATE INDEX idx ON items USING pinecone (embedding vector_l2_ops) WITH (mode = 'local', t
+[00:23:45]    build 17.8 s, index 130 MiB, added mem 6.94 GiB, avg 5.2 cores
+[00:23:45]    recall sweep
+[00:23:46]     width 0.0020: recall 0.5948
+[00:23:46]     width 0.0040: recall 0.7198
+[00:23:46]     width 0.0060: recall 0.7852
+[00:23:46]     width 0.0100: recall 0.8454
+[00:23:46]     width 0.0150: recall 0.8866
+[00:23:47]     width 0.0200: recall 0.9097
+[00:23:47]     width 0.0300: recall 0.9367
+[00:23:48]     width 0.0500: recall 0.9664
+[00:23:48]     width 0.0750: recall 0.9796
+[00:23:49]     width 0.1000: recall 0.9863
+[00:23:50]     width 0.1500: recall 0.9921
+[00:23:51]     width 0.2000: recall 0.9953
+[00:23:52]     width 0.3000: recall 0.9977
+[00:23:53]     width 0.0175: recall 0.9012
+[00:23:53]     width 0.0163: recall 0.8970
+[00:23:53]     width 0.0169: recall 0.8970
+[00:23:53]     width 0.0400: recall 0.9535
+[00:23:54]     width 0.0350: recall 0.9456
+[00:23:54]     width 0.0375: recall 0.9500
+[00:23:54]     width 0.0363: recall 0.9482
+[00:23:55]     width 0.0369: recall 0.9482
+[00:23:56]     width 0.1250: recall 0.9895
+[00:23:56]     width 0.1375: recall 0.9914
+[00:23:57]     width 0.1313: recall 0.9906
+[00:23:58]     width 0.1281: recall 0.9900
+[00:23:59]     width 0.1265: recall 0.9897
+[00:24:00]     width 0.1273: recall 0.9900
+[00:25:15]    target 0.9 width 0.0175 c=1: QPS 1,565 [1,558-1,567] p95 0.73 ms client cpu 1%
+[00:26:30]    target 0.9 width 0.0175 c=8: QPS 8,070 [8,062-8,086] p95 1.22 ms client cpu 5%
+[00:27:45]    target 0.9 width 0.0175 c=32: QPS 7,657 [7,652-7,659] p95 7.97 ms client cpu 18%
+[00:29:00]    target 0.95 width 0.0375 c=1: QPS 1,021 [1,018-1,024] p95 1.11 ms client cpu 0%
+[00:30:15]    target 0.95 width 0.0375 c=8: QPS 5,082 [5,072-5,103] p95 1.96 ms client cpu 4%
+[00:31:31]    target 0.95 width 0.0375 c=32: QPS 5,332 [5,328-5,332] p95 10.98 ms client cpu 12%
+[00:32:46]    target 0.99 width 0.1273 c=1: QPS 402 [401-403] p95 2.76 ms client cpu 0%
+[00:34:01]    target 0.99 width 0.1273 c=8: QPS 2,072 [2,072-2,074] p95 4.76 ms client cpu 3%
+[00:35:17]    target 0.99 width 0.1273 c=32: QPS 2,343 [2,342-2,343] p95 20.55 ms client cpu 5%
+[00:35:17]    curve (c=32, one run per width)
+[00:39:55] done
+[restore] boost=1

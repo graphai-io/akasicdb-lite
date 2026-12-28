@@ -1,0 +1,33 @@
+From a5b9c0d7bc3f028271d605df8a159a6b185574d6 Mon Sep 17 00:00:00 2001
+From: bench <bench@localhost>
+Date: Fri, 25 Dec 2026 23:03:45 +0900
+Subject: [PATCH 3/4] bench: skip LOAD 'vector' for AkasicDB
+
+---
+ bench/vector/harness/workloads.py | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/bench/vector/harness/workloads.py b/bench/vector/harness/workloads.py
+index d77887d..38fd9fd 100644
+--- a/bench/vector/harness/workloads.py
++++ b/bench/vector/harness/workloads.py
+@@ -264,7 +264,8 @@ def capture_plan(dsn: str, table: str, column: str, op: str, system: System, swe
+         # "unrecognized configuration parameter". Loading explicitly here
+         # makes every SET/SHOW below deterministic regardless of whether
+         # this particular plan happens to cost the index.
+-        conn.execute("LOAD 'vector'")
++        if system.kind != "akasicdb":  # AkasicDB preloads VectorOn and has no pgvector library
++            conn.execute("LOAD 'vector'")
+         if system.kind in ("pg_pinecone_native", "pg_pinecone_remote"):
+             conn.execute("LOAD 'pg_pinecone'")
+         if force_index:
+@@ -310,7 +311,8 @@ def explain_cost_probe(dsn: str, table: str, column: str, op: str, system: Syste
+     conn = psycopg.connect(dsn, autocommit=True, prepare_threshold=None)
+     try:
+         register_vector_compat(conn)
+-        conn.execute("LOAD 'vector'")
++        if system.kind != "akasicdb":
++            conn.execute("LOAD 'vector'")
+         if system.kind == "pg_pinecone_native":
+             conn.execute("LOAD 'pg_pinecone'")
+         if force_index:

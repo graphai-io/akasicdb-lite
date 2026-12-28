@@ -1,0 +1,37 @@
+From 8dedd5deea472929bbada5dcdf84d7fd7a2af11f Mon Sep 17 00:00:00 2001
+From: bench <bench@localhost>
+Date: Fri, 25 Dec 2026 23:30:32 +0900
+Subject: [PATCH 4/4] bench: cache the text form of each query vector for
+ AkasicDB
+
+---
+ bench/vector/harness/util.py | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/bench/vector/harness/util.py b/bench/vector/harness/util.py
+index 18417c8..7f8f460 100644
+--- a/bench/vector/harness/util.py
++++ b/bench/vector/harness/util.py
+@@ -218,7 +218,21 @@ def register_vector_compat(conn) -> bool:
+     if conn.execute("SELECT 1 FROM pg_extension WHERE extname = 'vector'").fetchone() is not None:
+         return True
+     info = TypeInfo.fetch(conn, "vector")
+-    text_dumper = type("", (VectorDumper,), {"oid": info.oid})
++    # Formatting 768 floats as text costs about 170 us of client CPU per query (binary: 1 us), which would
++    # bound throughput on the client, not the server. The measured and warmup queries are a fixed set, so
++    # each vector's text is built once per connection, keyed by its bytes.
++    cache: dict[bytes, bytes] = {}
++
++    def dump(self, obj):
++        if isinstance(obj, Vector):
++            return obj.to_text().encode("utf8")
++        key = obj.tobytes()
++        out = cache.get(key)
++        if out is None:
++            out = cache[key] = Vector(obj).to_text().encode("utf8")
++        return out
++
++    text_dumper = type("", (VectorDumper,), {"oid": info.oid, "dump": dump})
+     conn.adapters.register_dumper(Vector, text_dumper)
+     conn.adapters.register_dumper("numpy.ndarray", text_dumper)
+     return False
