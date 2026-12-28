@@ -1,6 +1,6 @@
 # PostgreSQL vector extension benchmark
 
-These scripts compare AkasicDB Lite with five vector search extensions for PostgreSQL on the same host, with the same data and the same PostgreSQL settings. The method follows experiment 01 (search performance and index build) of the AkasicDB Lite release guide.
+These scripts compare AkasicDB Lite with five vector search extensions for PostgreSQL on the same host, with the same data and the same PostgreSQL settings.
 
 The results measured on December 27-28, 2026, and how to read them, are in [REPORT.md](REPORT.md).
 
