@@ -1,4 +1,4 @@
-# Akasicdb Lite
+# AkasicDB Lite
 
 AkasicDB Lite is a high-performance PostgreSQL-based vector and relational DBMS.
 
