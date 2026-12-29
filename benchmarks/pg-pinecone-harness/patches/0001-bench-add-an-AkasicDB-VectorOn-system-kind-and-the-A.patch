@@ -19,7 +19,7 @@ index 0000000..8fdd77f
 --- /dev/null
 +++ b/bench/vector/configs/akasicdb_cmp_wikidpr_1m_akasicdb.yaml
 @@ -0,0 +1,59 @@
-+# AkasicDB Lite comparison, AkasicDB side, on graphai/akasicdb-lite:v2026.12.0-pg18. Everything but `systems` and the
++# AkasicDB Lite comparison, AkasicDB side, on graphai/akasicdb-lite:v2026.12.1-pg18. Everything but `systems` and the
 +# port equals akasicdb_cmp_wikidpr_1m_pgpc.yaml. HNSW uses the build parameters of that file's pgvector hnsw (m 16,
 +# ef_construction 64); Vamana uses the AkasicDB benchmark's (r 64, l_search 128). optimizing_threads 12 matches the
 +# server's 12 CPUs (pgvector builds with max_parallel_maintenance_workers 11 plus the leader).

@@ -131,5 +131,5 @@ run_one() {
 }
 
 run_one pineconeteam/pg_pinecone:0.15.0-pg18 akasicdb_cmp_wikidpr_1m_pgpc.yaml
-run_one graphai/akasicdb-lite:v2026.12.0-pg18 akasicdb_cmp_wikidpr_1m_akasicdb.yaml
+run_one graphai/akasicdb-lite:v2026.12.1-pg18 akasicdb_cmp_wikidpr_1m_akasicdb.yaml
 echo "[done] $(date -Is)"
