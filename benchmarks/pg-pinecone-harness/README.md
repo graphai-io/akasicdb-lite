@@ -39,7 +39,7 @@ The same host and conditions as the pg-vector-extensions benchmark: AMD Ryzen 7 
 
 | Product | Image | Digest |
 | --- | --- | --- |
-| AkasicDB Lite (vectoron 2.1.2) | `graphai/akasicdb-lite:v2026.12.1-pg18` | `sha256:08fd5b85d13145f4d5ea8186d67b6dd1f3b0ab8017ba1a487417d128d5baf290` |
+| AkasicDB Lite (vectoron 2.1.2) | `graphai/akasicdb-lite:v2026.12.1-pg18` | `sha256:0afb0c8a88bc1bf0bc5ef82d21fccb88e6fda95f197a4384f7d026b2f00fd9bb` |
 | pg_pinecone 0.15.0, pgvector 1.0.0 | `pineconeteam/pg_pinecone:0.15.0-pg18` | `sha256:826dafa8b7b7d1218f4570901c3babbceab7be222e266a78dfd727dbab03aa4f` |
 
 pgvector is measured in the pg_pinecone image, as in the harness's own runs.
