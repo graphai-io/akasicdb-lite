@@ -73,7 +73,7 @@ RUN_ID = f"{time.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}"
 
 PRODUCTS = {
     "akasicdb": {
-        "image": "graphai/akasicdb-lite:v2026.12.0-pg18",
+        "image": "docker.graphai.io/graphai/akasicdb-lite:v2026.12.1-pg18",
         "data_mount": "/var/lib/postgresql", "data_owner": None,
         "cmd_prefix": ["postgres"],
         "setup": [

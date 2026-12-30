@@ -71,6 +71,7 @@ cd "$harness"
 # Download wiki_dpr, build the 1M base set and compute the ground truth once.
 # Both configs share the same dataset key, so the second run reuses the cache.
 echo "[prep] $(date -Is)"
+PY=$python bash scripts/download-datasets.sh wikidpr
 "$python" run.py --config configs/akasicdb_cmp_wikidpr_1m_pgpc.yaml --prep-only -v
 
 for c in ${STOP_CONTAINERS:-}; do
@@ -131,5 +132,5 @@ run_one() {
 }
 
 run_one pineconeteam/pg_pinecone:0.15.0-pg18 akasicdb_cmp_wikidpr_1m_pgpc.yaml
-run_one graphai/akasicdb-lite:v2026.12.0-pg18 akasicdb_cmp_wikidpr_1m_akasicdb.yaml
+run_one docker.graphai.io/graphai/akasicdb-lite:v2026.12.1-pg18 akasicdb_cmp_wikidpr_1m_akasicdb.yaml
 echo "[done] $(date -Is)"

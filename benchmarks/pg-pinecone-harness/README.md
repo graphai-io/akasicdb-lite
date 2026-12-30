@@ -39,10 +39,12 @@ The same host and conditions as the pg-vector-extensions benchmark: AMD Ryzen 7 
 
 | Product | Image | Digest |
 | --- | --- | --- |
-| AkasicDB Lite (vectoron 2.1.2) | `graphai/akasicdb-lite:v2026.12.0-pg18` | `sha256:877e4cd66b842d7bdfc72688251382a9cf6955db2e431133963ccb03cccea82e` |
+| AkasicDB Lite (vectoron 2.1.2) | `docker.graphai.io/graphai/akasicdb-lite:v2026.12.1-pg18` | `sha256:0afb0c8a88bc1bf0bc5ef82d21fccb88e6fda95f197a4384f7d026b2f00fd9bb` |
 | pg_pinecone 0.15.0, pgvector 1.0.0 | `pineconeteam/pg_pinecone:0.15.0-pg18` | `sha256:826dafa8b7b7d1218f4570901c3babbceab7be222e266a78dfd727dbab03aa4f` |
 
 pgvector is measured in the pg_pinecone image, as in the harness's own runs.
+
+The AkasicDB Lite results were measured on `graphai/akasicdb-lite:v2026.12.0-pg18`. That tag has been replaced by `v2026.12.1-pg18`, which has no code changes from v2026.12.0.
 
 ## How to reproduce
 
@@ -71,7 +73,8 @@ Requirements: Linux, Docker, Python 3 (the results were measured with Python 3.1
 
    ```sh
    docker pull pineconeteam/pg_pinecone:0.15.0-pg18
-   docker pull graphai/akasicdb-lite:v2026.12.0-pg18
+   docker pull docker.graphai.io/graphai/akasicdb-lite:v2026.12.1-pg18
+   cd /path/to/benchmarks/pg-pinecone-harness
    PGDATA_PARENT=/path/on/nvme ./run.sh /path/to/pg_pinecone
    ```
 

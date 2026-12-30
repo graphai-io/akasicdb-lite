@@ -10,12 +10,14 @@ Every product runs from its official Docker image on PostgreSQL 18.
 
 | Product | Image | Extension version | Index type |
 | --- | --- | --- | --- |
-| AkasicDB Lite | `graphai/akasicdb-lite:v2026.12.0-pg18` | akasicdb 2026.12.0, vectoron 2.1.2 | Graph (HNSW, Vamana); no quantization, SQ or PQ |
+| AkasicDB Lite | `docker.graphai.io/graphai/akasicdb-lite:v2026.12.1-pg18` | akasicdb 2026.12.1, vectoron 2.1.2 | Graph (HNSW, Vamana); no quantization, SQ or PQ |
 | pgvector | `pgvector/pgvector:pg18` | 1.0.0 | Graph (HNSW); `vector` and `halfvec` |
 | VectorChord | `tensorchord/vchord-postgres:pg18-v1.1.1` | 1.1.1 | IVF + RaBitQ + rerank (vchordrq) |
 | pgvectorscale | `timescale/timescaledb-ha:pg18.7-ts2.32.3-oss` | 0.9.1 | Graph (DiskANN), SBQ |
 | pg_vectorsearch | `timescale/timescaledb-ha:pg18.7-ts2.32.3-oss` | 0.2.0 | Hierarchical IVF + RaBitQ + rerank (prism) |
 | pg_pinecone | `pineconeteam/pg_pinecone:0.15.0-pg18` | 0.15.0 | IVF + RaBitQ + rerank (local mode) |
+
+The AkasicDB Lite results were measured on `graphai/akasicdb-lite:v2026.12.0-pg18`. That tag has been replaced by `v2026.12.1-pg18`, which has no code changes from v2026.12.0.
 
 The `CREATE INDEX` statement and the search-width parameter of each configuration are in `CONFIGS` in `bench.py`. In short:
 
@@ -74,7 +76,7 @@ venv/bin/pip install -r requirements.txt
 ./fetch_data.sh
 
 # pull the images first
-for i in graphai/akasicdb-lite:v2026.12.0-pg18 pgvector/pgvector:pg18 \
+for i in docker.graphai.io/graphai/akasicdb-lite:v2026.12.1-pg18 pgvector/pgvector:pg18 \
          tensorchord/vchord-postgres:pg18-v1.1.1 \
          timescale/timescaledb-ha:pg18.7-ts2.32.3-oss \
          pineconeteam/pg_pinecone:0.15.0-pg18; do docker pull "$i"; done
